@@ -11,6 +11,15 @@ Synora 的所有重要变更均记录于此。
 格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，
 本项目遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [4.1.1] - 2026-06-25
+
+### 新增
+
+- 交互式 ACLI 选择器（questionary 复选框/确认）
+- 分层多 ACLI 检测（CLI、环境变量、配置目录）
+- manifest `selectedAgents` 字段
+- `--no-interactive`、`--agents` 标志
+
 ## [4.1.0] - 2026-06-25
 
 ### 新增
@@ -44,5 +53,6 @@ Synora 的所有重要变更均记录于此。
 
 - 安装文档自引用由 `UNIVERSAL_AI_STACK.md` 更新为 `INSTALL.md`
 
+[4.1.1]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.1
 [4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0
 [4.0.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0

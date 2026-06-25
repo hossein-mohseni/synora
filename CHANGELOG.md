@@ -11,6 +11,21 @@ All notable changes to Synora are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.1] - 2026-06-25
+
+### Added
+
+- **Interactive ACLI picker** on `synora bootstrap` (questionary checkbox / confirm)
+- **Layered multi-ACLI detection** — CLI, env vars, config dirs, project hints (macOS/Windows/Linux)
+- `synora detect` lists all detected agents with signals
+- Manifest field `selectedAgents` for verify focus
+- Flags: `--no-interactive`, `--agents cursor,claude-code` or `--agents all`
+
+### Changed
+
+- Bootstrap always prompts for ACLI focus (confirm if 1, checkbox if 2+); configs still written for all agents
+- CLI version 4.1.1; stack manifest remains 4.1
+
 ## [4.1.0] - 2026-06-25
 
 ### Added
@@ -44,5 +59,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Install doc self-references updated from `UNIVERSAL_AI_STACK.md` to `INSTALL.md`
 
+[4.1.1]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.1
 [4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0
 [4.0.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0

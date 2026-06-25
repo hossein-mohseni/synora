@@ -88,20 +88,28 @@ AUTO INSTALL VIA UV (alternative to agent-bootstrap)
 
 Terminal users can run the same Phases 0–18 automatically — no agent required:
 
-  # Auto-install (detects host agent, writes all configs)
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap
+  # Auto-install (detects ACLIs, interactive picker, writes all configs)
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora bootstrap
 
-  # Preview detection only
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora detect
+  # Preview all detected ACLIs on this device
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora detect
 
-  # Post-install verification (Phase 17)
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora verify
+  # Post-install verification (Phase 17; highlights selected ACLIs)
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora verify
 
   # Target another project directory
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap --path /path/to/project
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora bootstrap --path /path/to/project
+
+Interactive ACLI picker (v4.1.1+):
+  - Scans device for Cursor, Claude Code, Codex, Gemini, Copilot, Antigravity, Windsurf, Cline
+  - Layered detection: CLI in PATH, session env vars, config dirs (~/.cursor, ~/.claude, etc.)
+  - 1 ACLI: confirm prompt | 2+: keyboard checkbox (arrow keys + space); all pre-checked
+  - Configs still written for ALL agents; selection sets manifest selectedAgents + verify focus
+  - CI/scripts: --no-interactive --agents all  OR  --agents cursor,claude-code
 
 Flags: --force (re-run even if manifest 4.1), --dry-run (print plan only),
-       --skip-tools (write configs only; skip uv/npm tool installs).
+       --skip-tools (write configs only; skip uv/npm tool installs),
+       --no-interactive, --agents <ids>.
 
 Requires: Python 3.10+, uv (https://docs.astral.sh/uv/). npm recommended for JS tools.
 The Python CLI writes the same artifacts as manual bootstrap: manifest, AGENTS.md,

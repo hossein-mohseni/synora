@@ -29,6 +29,14 @@
 
 - نسخه پشته INSTALL.md از 4.0 به 4.1
 
+## [4.1.1] - 2026-06-25
+
+### افزوده‌شده
+
+- انتخابگر تعاملی ACLI با questionary
+- تشخیص چندلایه ACLI روی macOS/Windows/Linux
+- فیلد `selectedAgents` در manifest
+
 ## [4.0.0] - 2026-06-25
 
 ### افزوده‌شده
@@ -47,6 +55,7 @@
 - ارجاعات خودی سند نصب از `UNIVERSAL_AI_STACK.md` به `INSTALL.md` به‌روزرسانی شد
 
 [4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0
+[4.1.1]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.1
 [4.0.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0
 
 </div>

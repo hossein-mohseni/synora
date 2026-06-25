@@ -6,10 +6,11 @@ from rich.console import Console
 
 from synora.agents import write_agents_md, write_pointer_files, write_shared_rules
 from synora.constants import STACK_VERSION
-from synora.detect import detect_host_with_fallback
+from synora.detect import detect_all_aclis, detect_host_with_fallback, format_detection_report
 from synora.manifest import is_installed, write_manifest
 from synora.mcp import register_all_mcp
 from synora.orchestrator import write_orchestrator
+from synora.picker import pick_agents
 from synora.scaffold import merge_npm_scripts, scaffold
 from synora.tools import install_tools
 from synora.workspace import discover_workspace
@@ -23,6 +24,8 @@ def run_bootstrap(
     force: bool = False,
     dry_run: bool = False,
     skip_tools: bool = False,
+    non_interactive: bool = False,
+    agents_flag: str | None = None,
 ) -> int:
     root = project_root.resolve()
     if not root.is_dir():
@@ -35,10 +38,25 @@ def run_bootstrap(
             f"- verifying/updating in place. Use --force to reinstall."
         )
 
-    host = detect_host_with_fallback(root)
+    detected = detect_all_aclis(root)
+    console.print(format_detection_report(detected))
+
+    try:
+        selected_agents = pick_agents(
+            detected,
+            non_interactive=non_interactive or dry_run,
+            agents_flag=agents_flag,
+        )
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Cancelled.[/yellow]")
+        return 130
+
+    host = selected_agents[0] if selected_agents else detect_host_with_fallback(root)
     ws = discover_workspace(root)
 
-    console.print(f"[bold]Host detected:[/bold] {host}")
+    if selected_agents:
+        console.print(f"[bold]Focus ACLIs:[/bold] {', '.join(selected_agents)}")
+    console.print(f"[bold]Primary host:[/bold] {host}")
     console.print(f"[bold]Workspace:[/bold] {root}")
     console.print(f"[bold]Src roots:[/bold] {', '.join(ws.src_roots)}")
 
@@ -68,10 +86,18 @@ def run_bootstrap(
     merge_npm_scripts(root)
 
     console.print("[cyan]Phase 18[/cyan] Write manifest...")
-    write_manifest(root, host=host, tools=tool_versions, src_roots=ws.src_roots)
+    write_manifest(
+        root,
+        host=host,
+        tools=tool_versions,
+        src_roots=ws.src_roots,
+        selected_agents=selected_agents,
+    )
 
     console.print("\n[bold green]--- AI STACK COMPLETE ---[/bold green]")
     console.print(f"Workspace: {root}   Host: {host}   Stack: {STACK_VERSION}")
+    if selected_agents:
+        console.print(f"Selected ACLIs: {', '.join(selected_agents)}")
     console.print(f"Tools: {tool_versions}")
     console.print("Run [bold]synora verify[/bold] or [bold]node ai-stack-orchestrator.js status[/bold]")
     return 0

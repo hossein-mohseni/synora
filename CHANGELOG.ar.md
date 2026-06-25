@@ -29,6 +29,14 @@
 
 - إصدار المكدس في INSTALL.md من 4.0 إلى 4.1
 
+## [4.1.1] - 2026-06-25
+
+### أُضيف
+
+- منتقي ACLI تفاعلي (questionary)
+- اكتشاف متعدد الطبقات لجميع وكلاء AI على الجهاز
+- حقل `selectedAgents` في manifest
+
 ## [4.0.0] - 2026-06-25
 
 ### أُضيف
@@ -47,6 +55,7 @@
 - تم تحديث الإشارات الذاتية في مستند التثبيت من `UNIVERSAL_AI_STACK.md` إلى `INSTALL.md`
 
 [4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0
+[4.1.1]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.1
 [4.0.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0
 
 </div>

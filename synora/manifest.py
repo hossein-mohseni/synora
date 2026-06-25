@@ -40,6 +40,7 @@ def write_manifest(
     host: str,
     tools: dict[str, str],
     src_roots: list[str],
+    selected_agents: list[str] | None = None,
 ) -> None:
     agents = project_root / "AGENTS.md"
     data = {
@@ -51,6 +52,8 @@ def write_manifest(
         "srcRoots": src_roots,
         "installer": "synora-cli",
     }
+    if selected_agents is not None:
+        data["selectedAgents"] = selected_agents
     path = manifest_path(project_root)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
