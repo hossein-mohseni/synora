@@ -1,16 +1,25 @@
 <div align="center">
 
+<img src="assets/logo.png" alt="Synora" width="300" />
+
+<br />
+
 **English** · [中文](README.zh.md) · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/badge/release-v4.1.2-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2)
 [![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
+<br /><br />
+
+<h3>
+  <img src="assets/icon-48.png" alt="" width="28" height="28" style="vertical-align: middle;" />
+  &nbsp;Synora
+</h3>
+
+<em>AI optimization stack for coding agents. Faster context, fewer tokens, smarter workflows.</em>
+
 </div>
-
-# Synora
-
-> AI optimization stack for coding agents. Faster context, fewer tokens, smarter workflows.
 
 ## What is Synora?
 Synora is a **model-agnostic, idempotent optimization layer** for AI coding agents. Drop [INSTALL.md](INSTALL.md) into any project, tell your agent to follow it, and Synora bootstraps a full pipeline: persistent code memory, semantic search, knowledge graphs, context compression, token reduction, and behavioral rules — configured once for **every** supported agent via a single `AGENTS.md` source of truth.

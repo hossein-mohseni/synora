@@ -2,17 +2,26 @@
 
 <div align="center">
 
+<img src="assets/logo.png" alt="Synora" width="300" />
+
+<br />
+
 [English](README.md) · [中文](README.zh.md) · [فارسی](README.fa.md) · **العربية**
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/badge/release-v4.1.2-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2)
 [![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
+<br /><br />
+
+<h3>
+  <img src="assets/icon-48.png" alt="" width="28" height="28" style="vertical-align: middle;" />
+  &nbsp;Synora
+</h3>
+
+<em>مكدس تحسين AI لوكلاء البرمجة. سياق أسرع، رموز أقل، سير عمل أذكى.</em>
+
 </div>
-
-# Synora
-
-> مكدس تحسين AI لوكلاء البرمجة. سياق أسرع، رموز أقل، سير عمل أذكى.
 
 ## ما هو Synora؟
 

@@ -5,8 +5,6 @@ or any other. This ONE document configures the same optimization stack for ALL
 of them. Do not assume which agent you are — detect it, and write config for every
 known agent so the setup is portable across models and sessions.
 
-> Human overview, install guides, and release notes: see [README.md](README.md)
-
 GOLDEN RULES (read first):
   1. IDEMPOTENT — NEVER duplicate work. Before doing anything, check the manifest
      and existing files. If a tool/version/file/MCP entry already exists and is

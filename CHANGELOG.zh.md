@@ -2,6 +2,10 @@
 
 <div align="center">
 
+<img src="assets/icon-48.png" alt="Synora" width="40" />
+
+<br />
+
 [English](CHANGELOG.md) · **中文** · [فارسی](CHANGELOG.fa.md) · [العربية](CHANGELOG.ar.md)
 
 </div>
