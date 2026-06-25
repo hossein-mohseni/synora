@@ -1,3 +1,3 @@
 """Synora — AI optimization stack CLI."""
 
-__version__ = "4.1.1"
+__version__ = "4.1.2"

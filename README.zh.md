@@ -3,7 +3,7 @@
 [English](README.md) · **中文** · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.1.1-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.1)
+[![Release](https://img.shields.io/badge/release-v4.1.2-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2)
 [![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
 </div>
@@ -21,7 +21,7 @@ Synora 是一个**与模型无关、幂等**的 AI 编程代理优化层。将 [
 ### 自动安装（uv）— 终端用户推荐
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora bootstrap
 ```
 
 自动检测 AI 代理、安装工具、为所有受支持代理写入配置，并创建 manifest（技术栈 4.1）。

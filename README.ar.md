@@ -5,7 +5,7 @@
 [English](README.md) · [中文](README.zh.md) · [فارسی](README.fa.md) · **العربية**
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.1.1-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.1)
+[![Release](https://img.shields.io/badge/release-v4.1.2-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2)
 [![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
 </div>
@@ -23,7 +23,7 @@ Synora **طبقة تحسين مستقلة عن النموذج وقابلة لل�
 ### التثبيت التلقائي (uv) — موصى به للطرفية
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora bootstrap
 ```
 
 يكتشف وكيل AI ويثبّت الأدوات ويكتب الإعدادات وينشئ manifest للمكدس 4.1.

@@ -11,6 +11,13 @@ All notable changes to Synora are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.2] - 2026-06-25
+
+### Changed
+
+- **Bootstrap Phases 3-8**: per-tool install progress with live command output (Phase 3 codebase-memory-mcp through Phase 8 agent-browser)
+- README pipeline diagrams split into bootstrap install flow vs runtime request flow (EN/ZH/FA/AR)
+
 ## [4.1.1] - 2026-06-25
 
 ### Added
@@ -59,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Install doc self-references updated from `UNIVERSAL_AI_STACK.md` to `INSTALL.md`
 
+[4.1.2]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2
 [4.1.1]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.1
 [4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0
 [4.0.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0

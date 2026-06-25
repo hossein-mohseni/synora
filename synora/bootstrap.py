@@ -15,7 +15,7 @@ from synora.scaffold import merge_npm_scripts, scaffold
 from synora.tools import install_tools
 from synora.workspace import discover_workspace
 
-console = Console()
+console = Console(force_terminal=True, soft_wrap=True)
 
 
 def run_bootstrap(

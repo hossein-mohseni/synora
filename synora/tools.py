@@ -120,7 +120,7 @@ def install_tools(
             versions[name] = "dry-run"
         return versions
 
-    _log(console, "\n[bold]Phase 3-8[/bold] Install stack tools")
+    _log(console, "\n[bold]Installing stack tools (phases 3-8)[/bold]")
 
     # Phase 3
     ok = install_python_tool("codebase-memory-mcp", console, phase=3)

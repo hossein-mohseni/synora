@@ -89,16 +89,16 @@ AUTO INSTALL VIA UV (alternative to agent-bootstrap)
 Terminal users can run the same Phases 0–18 automatically — no agent required:
 
   # Auto-install (detects ACLIs, interactive picker, writes all configs)
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora bootstrap
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora bootstrap
 
   # Preview all detected ACLIs on this device
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora detect
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora detect
 
   # Post-install verification (Phase 17; highlights selected ACLIs)
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora verify
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora verify
 
   # Target another project directory
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora bootstrap --path /path/to/project
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora bootstrap --path /path/to/project
 
 Interactive ACLI picker (v4.1.1+):
   - Scans device for Cursor, Claude Code, Codex, Gemini, Copilot, Antigravity, Windsurf, Cline

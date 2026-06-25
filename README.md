@@ -3,7 +3,7 @@
 **English** · [中文](README.zh.md) · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.1.1-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.1)
+[![Release](https://img.shields.io/badge/release-v4.1.2-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2)
 [![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
 </div>
@@ -20,20 +20,20 @@ Synora is a **model-agnostic, idempotent optimization layer** for AI coding agen
 ### Auto install (uv) — recommended for terminal
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora bootstrap
 ```
 
 Detects **all AI agent CLIs** on your device (Cursor, Claude Code, Codex, etc.) and shows an interactive keyboard picker (checkbox or confirm). Configs are written for all agents; your selection sets verify focus and `selectedAgents` in the manifest.
 
 ```bash
 # List every ACLI found on this machine
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora detect
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora detect
 
 # Verify after install (highlights selected ACLIs)
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora verify
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora verify
 
 # CI / non-interactive
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.1 synora bootstrap --no-interactive --agents all
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora bootstrap --no-interactive --agents all
 ```
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.10+.
