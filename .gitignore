@@ -73,8 +73,15 @@ Untitled
 Untitled*
 
 # =============================================================================
-# Language runtimes (local tool installs / venvs)
+# Python package build (synora CLI)
 # =============================================================================
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
 __pycache__/
 *.py[cod]
 *$py.class

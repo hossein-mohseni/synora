@@ -5,8 +5,8 @@
 [English](README.md) · [中文](README.zh.md) · [فارسی](README.fa.md) · **العربية**
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.0.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0)
-[![Stack](https://img.shields.io/badge/stack-4.0-orange.svg)](INSTALL.md)
+[![Release](https://img.shields.io/badge/release-v4.1.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0)
+[![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
 </div>
 
@@ -18,12 +18,29 @@
 
 Synora **طبقة تحسين مستقلة عن النموذج وقابلة للتكرار بأمان** لوكلاء البرمجة بالذكاء الاصطناعي. ضع [INSTALL.md](INSTALL.md) في أي مشروع، اطلب من الوكيل اتباعه، فيُقلّع خط أنابيب كامل: ذاكرة كود دائمة، بحث دلالي، رسوم معرفية، ضغط سياق، تقليل الرموز وقواعد سلوكية — مُهيّأ مرة واحدة لـ **كل** الوكلاء المدعومين عبر `AGENTS.md` واحد.
 
-## البدء السريع (موصى به)
+## البدء السريع
 
-1. افتح [INSTALL.md](INSTALL.md) في وكيل AI (Cursor، Claude Code، Codex، إلخ).
+### التثبيت التلقائي (uv) — موصى به للطرفية
+
+```bash
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap
+```
+
+يكتشف وكيل AI ويثبّت الأدوات ويكتب الإعدادات وينشئ manifest للمكدس 4.1.
+
+```bash
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora detect
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora verify
+```
+
+يتطلب [uv](https://docs.astral.sh/uv/) وPython 3.10+.
+
+### التثبيت اليدوي (إقلاع الوكيل)
+
+1. افتح [INSTALL.md](INSTALL.md) في وكيل AI.
 2. قل: **«Follow INSTALL.md and bootstrap this workspace.»**
-3. ينفّذ الوكيل المراحل A–18 مرة واحدة (تثبيت الأدوات، كتابة الإعدادات، فهرسة قاعدة الكود).
-4. في كل جلسة لاحقة، يقرأ الوكيل `.ai-stack/manifest.json` و**يُفعّل** الخط دون إعادة التثبيت.
+3. ينفّذ الوكيل المراحل A–18 مرة واحدة.
+4. الجلسات اللاحقة **تُفعّل** من manifest دون إعادة تثبيت.
 
 ## خط أنابيب المكدس
 

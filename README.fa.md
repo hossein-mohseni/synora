@@ -5,8 +5,8 @@
 [English](README.md) · [中文](README.zh.md) · **فارسی** · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.0.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0)
-[![Stack](https://img.shields.io/badge/stack-4.0-orange.svg)](INSTALL.md)
+[![Release](https://img.shields.io/badge/release-v4.1.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0)
+[![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
 </div>
 
@@ -18,12 +18,29 @@
 
 Synora یک **لایه بهینه‌سازی مستقل از مدل و توانی** برای عامل‌های کدنویسی AI است. [INSTALL.md](INSTALL.md) را در هر پروژه قرار دهید، به عامل بگویید آن را دنبال کند، و Synora خط لوله کامل را راه‌اندازی می‌کند: حافظه پایدار کد، جستجوی معنایی، گراف‌های دانش، فشرده‌سازی زمینه، کاهش توکن و قوانین رفتاری — یک‌بار برای **همه** عامل‌های پشتیبانی‌شده از طریق یک `AGENTS.md` واحد.
 
-## شروع سریع (پیشنهادی)
+## شروع سریع
 
-1. [INSTALL.md](INSTALL.md) را در عامل AI خود باز کنید (Cursor، Claude Code، Codex و غیره).
+### نصب خودکار (uv) — پیشنهادی برای ترمینال
+
+```bash
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap
+```
+
+عامل AI را تشخیص می‌دهد، ابزارها را نصب می‌کند و manifest پشته ۴.۱ را می‌سازد.
+
+```bash
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora detect
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora verify
+```
+
+نیاز: [uv](https://docs.astral.sh/uv/) و Python 3.10+.
+
+### نصب دستی (راه‌اندازی عامل)
+
+1. [INSTALL.md](INSTALL.md) را در عامل AI باز کنید.
 2. بگویید: **«Follow INSTALL.md and bootstrap this workspace.»**
-3. عامل یک‌بار فازهای A–18 را اجرا می‌کند (نصب ابزارها، نوشتن پیکربندی، ایندکس کدبیس).
-4. در هر جلسه بعدی، عامل `.ai-stack/manifest.json` را می‌خواند و خط لوله را **فعال** می‌کند بدون نصب مجدد.
+3. عامل فازهای A–18 را یک‌بار اجرا می‌کند.
+4. جلسات بعدی از manifest **فعال** می‌شوند بدون نصب مجدد.
 
 ## خط لوله پشته
 

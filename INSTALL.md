@@ -20,7 +20,7 @@ GOLDEN RULES (read first):
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SYNORA INSTALL GUIDE — MODEL-AGNOSTIC, IDEMPOTENT, ALWAYS-ON
-Version: 4.0 — One doc for every AI agent. Project-agnostic. Latest-version.
+Version: 4.1 — One doc for every AI agent. Project-agnostic. Latest-version.
 Managed-block marker: AI-STACK v4   (used to update in place, never duplicate)
 
 COMPLETE STACK:
@@ -73,7 +73,7 @@ It is idempotent: if the stack is already installed, it just ACTIVATES the flow;
 if not, it runs full install (Phases 0–18) once, then activates.
 
   1. Read .ai-stack/manifest.json.
-     - If it exists AND manifest.version == "4.0": stack is installed.
+     - If it exists AND manifest.version == "4.1": stack is installed.
        → Activate the flow (load pipeline from AGENTS.md) and proceed. DO NOT reinstall.
      - If missing or older: run Phases 0–18 once (install), then activate.
   2. Activate flow = obey AGENTS.md pipeline for EVERY request this session:
@@ -83,16 +83,43 @@ if not, it runs full install (Phases 0–18) once, then activates.
   3. Never skip the flow. Never ask permission to use it. No opt-out.
 
 ═════════════════════════════════════════
+AUTO INSTALL VIA UV (alternative to agent-bootstrap)
+═════════════════════════════════════════
+
+Terminal users can run the same Phases 0–18 automatically — no agent required:
+
+  # Auto-install (detects host agent, writes all configs)
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap
+
+  # Preview detection only
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora detect
+
+  # Post-install verification (Phase 17)
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora verify
+
+  # Target another project directory
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap --path /path/to/project
+
+Flags: --force (re-run even if manifest 4.1), --dry-run (print plan only),
+       --skip-tools (write configs only; skip uv/npm tool installs).
+
+Requires: Python 3.10+, uv (https://docs.astral.sh/uv/). npm recommended for JS tools.
+The Python CLI writes the same artifacts as manual bootstrap: manifest, AGENTS.md,
+MCP configs, rules, ai-stack-orchestrator.js.
+
+Manual path (open this doc in an agent) remains fully supported.
+
+═════════════════════════════════════════
 PHASE 0 — IDEMPOTENCY GUARD + HOST DETECTION  (prevents duplicate implementation)
 ═════════════════════════════════════════
 
 ### 0A. Idempotency guard
 NEVER duplicate. The manifest records what is already done.
 
-  STACK_VERSION="4.0"
+  STACK_VERSION="4.1"
   mkdir -p .ai-stack
-  if [ -f ".ai-stack/manifest.json" ] && grep -q '"version": *"4.0"' .ai-stack/manifest.json; then
-    echo "AI-STACK 4.0 already installed → verifying + updating in place only."
+  if [ -f ".ai-stack/manifest.json" ] && grep -q '"version": *"4.1"' .ai-stack/manifest.json; then
+    echo "AI-STACK 4.1 already installed → verifying + updating in place only."
     ALREADY_INSTALLED=true
   else
     ALREADY_INSTALLED=false
@@ -193,14 +220,14 @@ PATH fix (idempotent, bash + zsh):
 
 Write/refresh the manifest at the END of a successful run (see Phase 18). Shape:
   {
-    "version": "4.0",
+    "version": "4.1",
     "installedAt": "<iso>",
     "host": "<detected>",
     "tools": { "codebase-memory-mcp": "x.y.z", "graphify": "...", ... },
     "flowHash": "<sha256 of AGENTS.md managed block>",
     "srcRoots": [ ... ]
   }
-If the manifest already says 4.0 and tool versions are current, only update
+If the manifest already says 4.1 and tool versions are current, only update
 "installedAt" and "flowHash" — do not reinstall.
 
 ═════════════════════════════════════════
@@ -356,8 +383,8 @@ This file is the single source of truth for ALL AI coding agents in this repo
 Every agent, every session runs this pipeline. No opt-out.
 
 ## SESSION BOOTSTRAP (run first, every session)
-1. If .ai-stack/manifest.json shows version 4.0 → activate flow, do not reinstall.
-2. Otherwise run the setup doc (INSTALL.md) once, then activate.
+1. If .ai-stack/manifest.json shows version 4.1 → activate flow, do not reinstall.
+2. Otherwise run the setup doc (INSTALL.md) or `synora bootstrap` once, then activate.
 3. Activate = obey the pipeline below for every request. Never skip it.
 
 ## Pipeline Order
@@ -657,7 +684,7 @@ PHASE 16 — SUPPORT FILES (idempotent)
 PHASE 17 — VERIFY & SELF-TEST
 ═════════════════════════════════════════
 
-Run: node ai-stack-orchestrator.js status
+Run: node ai-stack-orchestrator.js status   OR   synora verify
 TOOLS: codebase-memory-mcp / graphify / semble / agent-browser / rtk — versions present?
 MCP: ./.mcp.json, ~/.cursor/mcp.json, ~/.gemini/settings.json, ./.vscode/mcp.json,
      ~/.codex/config.toml — each contains codebase-memory + semble exactly once?
@@ -668,13 +695,13 @@ FUNCTIONAL: semble search "main" . --top-k 1 returns? agent-browser smoke PASS?
      codebase-memory-mcp index --path . runs?
 IDEMPOTENCY TEST: re-run Phase 10/11 — confirm NO second managed block appears and
      MCP configs gain NO duplicate keys.
-MANIFEST: .ai-stack/manifest.json present with version 4.0.
+MANIFEST: .ai-stack/manifest.json present with version 4.1.
 
 ═════════════════════════════════════════
 PHASE 18 — WRITE MANIFEST + FINAL REPORT
 ═════════════════════════════════════════
 
-Write .ai-stack/manifest.json (version 4.0, host, tool versions, srcRoots, and a
+Write .ai-stack/manifest.json (version 4.1, host, tool versions, srcRoots, and a
 sha256 of the AGENTS.md managed block as flowHash). This is what makes future runs
 skip reinstalling. Then print:
 
@@ -682,7 +709,7 @@ skip reinstalling. Then print:
 ━━━ AI STACK COMPLETE (Universal / Model-Agnostic / Idempotent / Always-On) ━━━
 Workspace: [PROJECT_ROOT]   Pkg mgr: [PKG_MGR]   Host detected: [HOST]
 Stacks:    [node/python/go/rust/java/ruby/php/dotnet]   Src roots: [SRC_ROOTS]
-Mode:      [FRESH INSTALL | ALREADY 4.0 → verified/updated in place]
+Mode:      [FRESH INSTALL | ALREADY 4.1 → verified/updated in place]
 
 TOOLS (latest):  codebase-memory-mcp ✓  graphify ✓  semble ✓  agent-browser ✓  rtk ✓/—
 BEHAVIORAL:      prompt-master ✓  caveman ✓  grill-me ✓  pre-mortem ✓ (via rules/AGENTS.md)

@@ -13,6 +13,22 @@
 قالب بر اساس [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) است
 و این پروژه از [نسخه‌گذاری معنایی](https://semver.org/spec/v2.0.0.html) پیروی می‌کند.
 
+## [4.1.0] - 2026-06-25
+
+### افزوده‌شده
+
+- **CLI نصب خودکار uv**: `synora bootstrap`، `synora verify`، `synora detect`
+- فراخوانی با `uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap`
+- بسته Python در `synora/` — پیاده‌سازی فازهای 0–18
+- تشخیص خودکار عامل میزبان
+- نسخه پشته **4.1** در manifest
+- بخش AUTO INSTALL VIA UV در INSTALL.md
+- README با دو مسیر نصب (uv + دستی)
+
+### تغییر یافته
+
+- نسخه پشته INSTALL.md از 4.0 به 4.1
+
 ## [4.0.0] - 2026-06-25
 
 ### افزوده‌شده
@@ -30,6 +46,7 @@
 
 - ارجاعات خودی سند نصب از `UNIVERSAL_AI_STACK.md` به `INSTALL.md` به‌روزرسانی شد
 
+[4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0
 [4.0.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0
 
 </div>

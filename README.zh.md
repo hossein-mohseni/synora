@@ -3,8 +3,8 @@
 [English](README.md) · **中文** · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.0.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0)
-[![Stack](https://img.shields.io/badge/stack-4.0-orange.svg)](INSTALL.md)
+[![Release](https://img.shields.io/badge/release-v4.1.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0)
+[![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
 </div>
 
@@ -16,12 +16,29 @@
 
 Synora 是一个**与模型无关、幂等**的 AI 编程代理优化层。将 [INSTALL.md](INSTALL.md) 放入任意项目，让代理按文档执行，即可引导完整流水线：持久化代码记忆、语义搜索、知识图谱、上下文压缩、Token 削减与行为规则 — 通过单一 `AGENTS.md` 真相源，一次配置**所有**受支持代理。
 
-## 快速入门（推荐）
+## 快速入门
 
-1. 在 AI 代理（Cursor、Claude Code、Codex 等）中打开 [INSTALL.md](INSTALL.md)。
-2. 说：**「Follow INSTALL.md and bootstrap this workspace.」**（或中文说明按 INSTALL.md 引导工作区）
-3. 代理一次性执行阶段 A–18（安装工具、写入配置、索引代码库）。
-4. 之后每次会话，代理读取 `.ai-stack/manifest.json` 并**激活**流水线，无需重装。
+### 自动安装（uv）— 终端用户推荐
+
+```bash
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap
+```
+
+自动检测 AI 代理、安装工具、为所有受支持代理写入配置，并创建 manifest（技术栈 4.1）。
+
+```bash
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora detect
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora verify
+```
+
+需要 [uv](https://docs.astral.sh/uv/) 和 Python 3.10+。
+
+### 手动安装（代理引导）
+
+1. 在 AI 代理中打开 [INSTALL.md](INSTALL.md)。
+2. 说：**「Follow INSTALL.md and bootstrap this workspace.」**
+3. 代理一次性执行阶段 A–18。
+4. 之后每次会话从 manifest **激活**流水线，无需重装。
 
 ## 技术栈流水线
 

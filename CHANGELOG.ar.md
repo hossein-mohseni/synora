@@ -13,6 +13,22 @@
 يعتمد التنسيق على [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)،
 ويتبع هذا المشروع [الإصدار الدلالي](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-06-25
+
+### أُضيف
+
+- **CLI التثبيت التلقائي عبر uv**: `synora bootstrap`، `synora verify`، `synora detect`
+- الاستدعاء: `uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap`
+- حزمة Python في `synora/` تنفّذ مراحل INSTALL.md 0–18
+- اكتشاف تلقائي لوكيل AI المضيف
+- إصدار المكدس **4.1** في manifest
+- قسم AUTO INSTALL VIA UV في INSTALL.md
+- README بمسارين (uv + يدوي)
+
+### تغيّر
+
+- إصدار المكدس في INSTALL.md من 4.0 إلى 4.1
+
 ## [4.0.0] - 2026-06-25
 
 ### أُضيف
@@ -30,6 +46,7 @@
 
 - تم تحديث الإشارات الذاتية في مستند التثبيت من `UNIVERSAL_AI_STACK.md` إلى `INSTALL.md`
 
+[4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0
 [4.0.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0
 
 </div>

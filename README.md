@@ -3,8 +3,8 @@
 **English** · [中文](README.zh.md) · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.0.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0)
-[![Stack](https://img.shields.io/badge/stack-4.0-orange.svg)](INSTALL.md)
+[![Release](https://img.shields.io/badge/release-v4.1.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0)
+[![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
 </div>
 
@@ -15,7 +15,27 @@
 ## What is Synora?
 Synora is a **model-agnostic, idempotent optimization layer** for AI coding agents. Drop [INSTALL.md](INSTALL.md) into any project, tell your agent to follow it, and Synora bootstraps a full pipeline: persistent code memory, semantic search, knowledge graphs, context compression, token reduction, and behavioral rules — configured once for **every** supported agent via a single `AGENTS.md` source of truth.
 
-## Quick start (recommended)
+## Quick start
+
+### Auto install (uv) — recommended for terminal
+
+```bash
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap
+```
+
+Detects your AI agent, installs tools, writes configs for **all** supported agents, and creates `.ai-stack/manifest.json` (stack 4.1).
+
+```bash
+# Preview detection only
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora detect
+
+# Verify after install
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora verify
+```
+
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.10+.
+
+### Manual install (agent-bootstrap)
 
 1. Open [INSTALL.md](INSTALL.md) in your AI agent (Cursor, Claude Code, Codex, etc.).
 2. Say: **"Follow INSTALL.md and bootstrap this workspace."**
@@ -45,7 +65,7 @@ flowchart LR
   InstallDoc --> Manifest
   InstallDoc --> tools
   InstallDoc --> config
-  Manifest -->|"version 4.0"| AgentsMD
+  Manifest -->|"version 4.1"| AgentsMD
   AgentsMD --> CBM --> Graphify --> Semble --> RTK --> Headroom
 ```
 
@@ -125,7 +145,7 @@ cd synora
 **Fetch INSTALL.md without cloning** (pin to a release):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.0.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.1.0/INSTALL.md -o INSTALL.md
 ```
 
 Then open `INSTALL.md` in your agent and bootstrap.
@@ -136,11 +156,12 @@ Synora uses **semver Git tags** aligned with the **stack version** inside `.ai-s
 
 | Repo tag | Stack version | Meaning |
 |----------|---------------|---------|
-| `v4.0.0` | `4.0` | Current release — initial public docs + installer |
-| `v4.1.0` | `4.1` | Future — stack manifest bump, see [CHANGELOG](CHANGELOG.md) |
+| `v4.1.0` | `4.1` | Current release — uv CLI auto-install + stack 4.1 |
+| `v4.0.0` | `4.0` | Initial public docs + installer |
+| `v4.2.0` | `4.2` | Future — see [CHANGELOG](CHANGELOG.md) |
 
-- **Repo version** (`v4.0.0`) — what you clone or curl; tagged on GitHub.
-- **Stack version** (`4.0` in manifest) — what the installer checks at session bootstrap.
+- **Repo version** (`v4.1.0`) — what you clone, curl, or `uvx` from Git.
+- **Stack version** (`4.1` in manifest) — what the installer checks at session bootstrap.
 - **Managed-block marker** (`AI-STACK v4`) — idempotent update regions in config files.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history.
@@ -149,6 +170,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 | Requirement | Used by |
 |-------------|---------|
+| **uv** | Auto-install CLI (`synora bootstrap`); also installs Python stack tools |
 | **git** | Clone, manifest, workspace discovery |
 | **Node.js 18+** and **npm** | headroom, rtk, agent-browser |
 | **Python 3.10+** | codebase-memory-mcp, graphify, semble |
@@ -181,7 +203,7 @@ Phase 17 in [INSTALL.md](INSTALL.md) runs a full verification checklist automati
 
 | Issue | Fix |
 |-------|-----|
-| Agent reinstalls every session | Check `.ai-stack/manifest.json` — `"version"` must be `"4.0"` |
+| Agent reinstalls every session | Check `.ai-stack/manifest.json` — `"version"` must be `"4.1"` |
 | Duplicate MCP servers | Re-run bootstrap; installer merges by key (overwrites, never duplicates) |
 | graphify OOM on large repos | Installer falls back to `--no-cluster` automatically |
 | semble has no `index` cmd | Warm up via `semble search . --top-k 1` (0.3.x behavior) |
@@ -198,7 +220,10 @@ Yes. Synora is idempotent — manifest checks, managed-block replacement, and MC
 Yes. One `AGENTS.md`, thin pointers per agent, shared MCP servers. Bootstrap writes configs for all agents.
 
 **How do I upgrade from stack 4.0 to 4.1?**  
-Check out the matching Git tag, re-open [INSTALL.md](INSTALL.md) in your agent. The installer updates in place when manifest version is older.
+Run `uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap --force`, or re-open [INSTALL.md](INSTALL.md) in your agent.
+
+**How do I upgrade from stack 4.1 to 4.2?**  
+Check out the matching Git tag, re-run `synora bootstrap` or open [INSTALL.md](INSTALL.md) in your agent.
 
 **Do I need every tool?**  
 headroom and rtk fall back to behavioral rules if install fails. MCP servers (codebase-memory, semble) are core to the pipeline.
@@ -208,12 +233,12 @@ headroom and rtk fall back to behavioral rules if install fails. MCP servers (co
 ```
 synora/
 ├── README.md          ← you are here
-├── README.zh.md       ← 中文
-├── README.fa.md       ← فارسی
-├── README.ar.md       ← العربية
+├── README.zh.md / README.fa.md / README.ar.md
 ├── INSTALL.md         ← agent-executable bootstrap (Phases A–18)
-├── CHANGELOG.md       ← release history (multilingual)
-├── LICENSE            ← Apache 2.0
+├── pyproject.toml     ← Python package (synora CLI)
+├── synora/            ← bootstrap / verify / detect implementation
+├── CHANGELOG.md
+├── LICENSE
 └── .ai-stack/         ← created on install (manifest, cache, helpers)
 ```
 

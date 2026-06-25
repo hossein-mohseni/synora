@@ -11,6 +11,22 @@ Synora 的所有重要变更均记录于此。
 格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，
 本项目遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [4.1.0] - 2026-06-25
+
+### 新增
+
+- **uv 自动安装 CLI**：`synora bootstrap`、`synora verify`、`synora detect`
+- 通过 `uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap` 调用
+- `synora/` Python 包实现 INSTALL.md 阶段 0–18
+- 主机 AI 代理自动检测
+- 技术栈版本 **4.1**（manifest）
+- INSTALL.md：UV 自动安装章节
+- README 双路径（uv + 手动）
+
+### 变更
+
+- INSTALL.md 技术栈 4.0 → 4.1
+
 ## [4.0.0] - 2026-06-25
 
 ### 新增
@@ -28,4 +44,5 @@ Synora 的所有重要变更均记录于此。
 
 - 安装文档自引用由 `UNIVERSAL_AI_STACK.md` 更新为 `INSTALL.md`
 
+[4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0
 [4.0.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0
