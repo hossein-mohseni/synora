@@ -1,2 +1,231 @@
-# synora
-AI optimization stack for coding agents. Faster context, fewer tokens, smarter workflows.
+# Synora
+
+> AI optimization stack for coding agents. Faster context, fewer tokens, smarter workflows.
+
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/badge/release-v4.0.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0)
+[![Stack](https://img.shields.io/badge/stack-4.0-orange.svg)](INSTALL.md)
+
+## What is Synora?
+
+Synora is a **model-agnostic, idempotent optimization layer** for AI coding agents. Drop [INSTALL.md](INSTALL.md) into any project, tell your agent to follow it, and Synora bootstraps a full pipeline: persistent code memory, semantic search, knowledge graphs, context compression, token reduction, and behavioral rules — configured once for **every** supported agent via a single `AGENTS.md` source of truth.
+
+## Quick start (recommended)
+
+1. Open [INSTALL.md](INSTALL.md) in your AI agent (Cursor, Claude Code, Codex, etc.).
+2. Say: **"Follow INSTALL.md and bootstrap this workspace."**
+3. The agent runs Phases A–18 once (install tools, write configs, index the codebase).
+4. On every later session, the agent reads `.ai-stack/manifest.json` and **activates** the pipeline without reinstalling.
+
+## Stack pipeline
+
+```mermaid
+flowchart LR
+  subgraph bootstrap [SessionBootstrap]
+    Manifest[".ai-stack/manifest.json"]
+    InstallDoc["INSTALL.md"]
+  end
+  subgraph tools [Tools]
+    CBM["codebase-memory-mcp"]
+    Graphify["graphify"]
+    Semble["semble"]
+    RTK["rtk"]
+    Headroom["headroom"]
+    Browser["agent-browser"]
+  end
+  subgraph config [GeneratedConfig]
+    AgentsMD["AGENTS.md"]
+    MCP["MCP configs"]
+  end
+  InstallDoc --> Manifest
+  InstallDoc --> tools
+  InstallDoc --> config
+  Manifest -->|"version 4.0"| AgentsMD
+  AgentsMD --> CBM --> Graphify --> Semble --> RTK --> Headroom
+```
+
+**Runtime order per request:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → execute (+ agent-browser for UI, grill-me before deciding, pre-mortem after).
+
+## What's in the stack
+
+| Tool | Type | Purpose |
+|------|------|---------|
+| [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | MCP server | Persistent knowledge graph, ~120× fewer tokens vs grep/read |
+| [graphify](https://github.com/safishamsi/graphify) | CLI | Per-domain knowledge graphs for each source root |
+| [semble](https://github.com/MinishLab/semble) | MCP server | Semantic code search (~98% fewer tokens) |
+| [headroom](https://github.com/chopratejas/headroom) | npm | Context compression (60–95% reduction) |
+| [rtk](https://github.com/rtk-ai/rtk) | CLI | Token-reduction proxy (60–90% savings) |
+| [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | Real browser automation for UI tasks |
+| prompt-master | Behavioral rule | Task classification (9 modes) before executing |
+| caveman ultra | Behavioral rule | Minimal output (~65% token reduction) |
+| grill-me | Behavioral rule | Plan stress-testing (one question at a time) |
+| pre-mortem | Behavioral rule | Failure-first risk analysis |
+
+Behavioral rules are Synora-native instructions encoded in `AGENTS.md` and agent config files — not separate installable packages.
+
+## Install by agent
+
+### Cursor
+
+1. Clone or copy this repo into your project root (or add [INSTALL.md](INSTALL.md) alone).
+2. Open the project in Cursor and start an agent chat.
+3. Attach or reference [INSTALL.md](INSTALL.md) and say: *"Follow INSTALL.md and bootstrap this workspace."*
+4. After bootstrap, verify:
+   - `.ai-stack/manifest.json` shows `"version": "4.0"`
+   - `AGENTS.md` contains one `AI-STACK v4` managed block
+   - MCP merged into `~/.cursor/mcp.json` (codebase-memory + semble)
+   - `.cursor/rules/*.mdc` mirrored from shared rules
+
+### Claude Code
+
+1. Place [INSTALL.md](INSTALL.md) in your project root.
+2. Run Claude Code in that directory.
+3. Prompt: *"Follow INSTALL.md and bootstrap this workspace."*
+4. After bootstrap, verify:
+   - `./.mcp.json` has `codebase-memory` and `semble` servers
+   - `CLAUDE.md` points to `AGENTS.md`
+   - `.ai-stack/manifest.json` version `4.0`
+
+### Codex CLI (ChatGPT)
+
+1. Place [INSTALL.md](INSTALL.md) in your project root.
+2. Run `codex` from that directory.
+3. Prompt: *"Follow INSTALL.md and bootstrap this workspace."*
+4. After bootstrap, verify:
+   - `~/.codex/config.toml` has `[mcp_servers.codebase-memory]` and `[mcp_servers.semble]`
+   - `AGENTS.md` is the canonical instruction file
+
+### All other supported agents
+
+| Agent | Entry file | MCP config path | Notes |
+|-------|------------|-----------------|-------|
+| GitHub Copilot | `.github/copilot-instructions.md` | `.vscode/mcp.json` | Also reads `AGENTS.md` |
+| Antigravity | `AGENTS.md` | `.ai-stack/mcp.antigravity.json` | Point Antigravity at project MCP JSON |
+| Gemini CLI | `GEMINI.md` | `~/.gemini/settings.json` | Thin pointer → `AGENTS.md` |
+| Windsurf | `.windsurfrules` | — | Rules in `.windsurf/rules/` |
+| Cline / Roo | `.clinerules` | — | Thin pointer → `AGENTS.md` |
+
+Every agent gets thin pointer files that defer to `AGENTS.md`. Update the stack once — all agents pick it up.
+
+## Advanced install options
+
+**Clone then bootstrap** (recommended for teams):
+
+```bash
+git clone git@github-hossein:hossein-mohseni/synora.git
+cd synora
+# Open INSTALL.md in your agent and bootstrap
+```
+
+**Fetch INSTALL.md without cloning** (pin to a release):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.0.0/INSTALL.md -o INSTALL.md
+```
+
+Then open `INSTALL.md` in your agent and bootstrap.
+
+## Versioning and releases
+
+Synora uses **semver Git tags** aligned with the **stack version** inside `.ai-stack/manifest.json`.
+
+| Repo tag | Stack version | Meaning |
+|----------|---------------|---------|
+| `v4.0.0` | `4.0` | Current release — initial public docs + installer |
+| `v4.1.0` | `4.1` | Future — stack manifest bump, see [CHANGELOG.md](CHANGELOG.md) |
+
+- **Repo version** (`v4.0.0`) — what you clone or curl; tagged on GitHub.
+- **Stack version** (`4.0` in manifest) — what the installer checks at session bootstrap.
+- **Managed-block marker** (`AI-STACK v4`) — idempotent update regions in config files.
+
+See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## Prerequisites
+
+| Requirement | Used by |
+|-------------|---------|
+| **git** | Clone, manifest, workspace discovery |
+| **Node.js 18+** and **npm** | headroom, rtk, agent-browser |
+| **Python 3.10+** | codebase-memory-mcp, graphify, semble |
+| **uv** (recommended) or **pipx** | Python tool installs (`uv tool install`) |
+
+Synora adds `$HOME/.local/bin` to PATH automatically (bash/zsh).
+
+## Verify installation
+
+After bootstrap, confirm:
+
+```bash
+# Manifest present and current
+cat .ai-stack/manifest.json | grep '"version"'
+
+# Tools reachable (some may be npm-global)
+codebase-memory-mcp --version
+graphify --version
+semble --version 2>/dev/null || which semble
+rtk --version
+agent-browser --version
+
+# Single managed block in AGENTS.md
+grep -c 'AI-STACK v4' AGENTS.md   # expect 2 (open + close markers)
+```
+
+Phase 17 in [INSTALL.md](INSTALL.md) runs a full verification checklist automatically.
+
+## Troubleshooting
+
+| Issue | Fix |
+|-------|-----|
+| Agent reinstalls every session | Check `.ai-stack/manifest.json` — `"version"` must be `"4.0"` |
+| Duplicate MCP servers | Re-run bootstrap; installer merges by key (overwrites, never duplicates) |
+| graphify OOM on large repos | Installer falls back to `--no-cluster` automatically |
+| semble has no `index` cmd | Warm up via `semble search . --top-k 1` (0.3.x behavior) |
+| Tool not in PATH | Ensure `$HOME/.local/bin` is in your shell RC; restart terminal |
+| MCP subcommand differs | Adjust per upstream README; update managed block in place |
+| pip blocked on system Python | Installer tries `uv` → `pipx` → `pip --break-system-packages` |
+
+## FAQ
+
+**Is re-running INSTALL.md safe?**  
+Yes. Synora is idempotent — manifest checks, managed-block replacement, and MCP merge-by-key prevent duplication.
+
+**Can I use multiple agents on the same repo?**  
+Yes. One `AGENTS.md`, thin pointers per agent, shared MCP servers. Bootstrap writes configs for all agents.
+
+**How do I upgrade from stack 4.0 to 4.1?**  
+Check out the matching Git tag, re-open [INSTALL.md](INSTALL.md) in your agent. The installer updates in place when manifest version is older.
+
+**Do I need every tool?**  
+headroom and rtk fall back to behavioral rules if install fails. MCP servers (codebase-memory, semble) are core to the pipeline.
+
+## Project layout
+
+```
+synora/
+├── README.md          ← you are here
+├── INSTALL.md         ← agent-executable bootstrap (Phases A–18)
+├── CHANGELOG.md       ← release history
+├── LICENSE            ← Apache 2.0
+└── .ai-stack/         ← created on install (manifest, cache, helpers)
+```
+
+After bootstrap, the agent also creates `AGENTS.md`, agent pointer files, MCP configs, and `.cursor/rules/`.
+
+## Special Thanks
+
+Synora orchestrates excellent open-source tools built by others. We are grateful to the maintainers and communities behind:
+
+| Project | Repository | Role in Synora |
+|---------|------------|----------------|
+| codebase-memory-mcp | [DeusData/codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | Persistent knowledge-graph MCP server |
+| graphify | [safishamsi/graphify](https://github.com/safishamsi/graphify) | Per-domain knowledge graphs |
+| semble | [MinishLab/semble](https://github.com/MinishLab/semble) | Semantic code search via MCP |
+| headroom | [chopratejas/headroom](https://github.com/chopratejas/headroom) | Context compression |
+| rtk | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | CLI token-reduction proxy |
+| agent-browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | Browser automation for UI tasks |
+
+If you maintain one of these projects and want attribution adjusted, open an issue — thank you for the work that makes Synora possible.
+
+## License
+
+[Apache License 2.0](LICENSE)
