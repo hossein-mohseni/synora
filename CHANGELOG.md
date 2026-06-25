@@ -1,5 +1,11 @@
 # Changelog
 
+<div align="center">
+
+**English** · [中文](CHANGELOG.zh.md) · [فارسی](CHANGELOG.fa.md) · [العربية](CHANGELOG.ar.md)
+
+</div>
+
 All notable changes to Synora are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
@@ -15,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Versioning and release documentation (repo tags ↔ stack manifest version)
 - Prerequisites, verification steps, troubleshooting, and FAQ
 - Special Thanks section acknowledging upstream open-source dependencies
-- Acknowledgments footer in INSTALL.md linking to upstream repos
+- README translations: Chinese, Persian, and Arabic with centered language switcher
 
 ### Changed
 

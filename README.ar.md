@@ -1,0 +1,197 @@
+<div dir="rtl">
+
+<div align="center">
+
+[English](README.md) · [中文](README.zh.md) · [فارسی](README.fa.md) · **العربية**
+
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/badge/release-v4.0.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0)
+[![Stack](https://img.shields.io/badge/stack-4.0-orange.svg)](INSTALL.md)
+
+</div>
+
+# Synora
+
+> مكدس تحسين AI لوكلاء البرمجة. سياق أسرع، رموز أقل، سير عمل أذكى.
+
+## ما هو Synora؟
+
+Synora **طبقة تحسين مستقلة عن النموذج وقابلة للتكرار بأمان** لوكلاء البرمجة بالذكاء الاصطناعي. ضع [INSTALL.md](INSTALL.md) في أي مشروع، اطلب من الوكيل اتباعه، فيُقلّع خط أنابيب كامل: ذاكرة كود دائمة، بحث دلالي، رسوم معرفية، ضغط سياق، تقليل الرموز وقواعد سلوكية — مُهيّأ مرة واحدة لـ **كل** الوكلاء المدعومين عبر `AGENTS.md` واحد.
+
+## البدء السريع (موصى به)
+
+1. افتح [INSTALL.md](INSTALL.md) في وكيل AI (Cursor، Claude Code، Codex، إلخ).
+2. قل: **«Follow INSTALL.md and bootstrap this workspace.»**
+3. ينفّذ الوكيل المراحل A–18 مرة واحدة (تثبيت الأدوات، كتابة الإعدادات، فهرسة قاعدة الكود).
+4. في كل جلسة لاحقة، يقرأ الوكيل `.ai-stack/manifest.json` و**يُفعّل** الخط دون إعادة التثبيت.
+
+## خط أنابيب المكدس
+
+```mermaid
+flowchart LR
+  subgraph bootstrap [SessionBootstrap]
+    Manifest[".ai-stack/manifest.json"]
+    InstallDoc["INSTALL.md"]
+  end
+  subgraph tools [Tools]
+    CBM["codebase-memory-mcp"]
+    Graphify["graphify"]
+    Semble["semble"]
+    RTK["rtk"]
+    Headroom["headroom"]
+    Browser["agent-browser"]
+  end
+  subgraph config [GeneratedConfig]
+    AgentsMD["AGENTS.md"]
+    MCP["MCP configs"]
+  end
+  InstallDoc --> Manifest
+  InstallDoc --> tools
+  InstallDoc --> config
+  Manifest -->|"version 4.0"| AgentsMD
+  AgentsMD --> CBM --> Graphify --> Semble --> RTK --> Headroom
+```
+
+**ترتيب التشغيل لكل طلب:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → تنفيذ (+ agent-browser للواجهة، grill-me قبل القرار، pre-mortem بعده).
+
+## محتويات المكدس
+
+| الأداة | النوع | الغرض |
+|--------|-------|-------|
+| [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | خادم MCP | رسم معرفي دائم، ~120× رموز أقل من grep/read |
+| [graphify](https://github.com/safishamsi/graphify) | CLI | رسوم معرفية لكل جذر مصدر |
+| [semble](https://github.com/MinishLab/semble) | خادم MCP | بحث دلالي في الكود (~98% رموز أقل) |
+| [headroom](https://github.com/chopratejas/headroom) | npm | ضغط السياق (60–95%) |
+| [rtk](https://github.com/rtk-ai/rtk) | CLI | وكيل تقليل الرموز (60–90% توفير) |
+| [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | أتمتة متصفح حقيقي |
+| prompt-master | قاعدة سلوكية | تصنيف المهام قبل التنفيذ (9 أوضاع) |
+| caveman ultra | قاعدة سلوكية | مخرجات minimal (~65% تقليل) |
+| grill-me | قاعدة سلوكية | اختبار ضغط الخطة (سؤال واحد في كل مرة) |
+| pre-mortem | قاعدة سلوكية | تحليل مخاطر بافتراض الفشل |
+
+القواعد السلوكية تعليمات Synora الأصلية في `AGENTS.md` — ليست حزمًا منفصلة.
+
+## التثبيت حسب الوكيل
+
+### Cursor
+
+1. استنسخ المستودع أو انسخ [INSTALL.md](INSTALL.md) فقط.
+2. افتح المشروع في Cursor وابدأ محادثة الوكيل.
+3. أرفق [INSTALL.md](INSTALL.md) وقل: *Follow INSTALL.md and bootstrap this workspace.*
+4. بعد الإقلاع تحقق من: manifest `"4.0"`، `AGENTS.md`، `~/.cursor/mcp.json`، `.cursor/rules/`.
+
+### Claude Code
+
+1. ضع [INSTALL.md](INSTALL.md) في جذر المشروع.
+2. شغّل Claude Code من ذلك المجلد.
+3. *Follow INSTALL.md and bootstrap this workspace.*
+4. تحقق من: `./.mcp.json`، `CLAUDE.md` → `AGENTS.md`.
+
+### Codex CLI (ChatGPT)
+
+1. ضع [INSTALL.md](INSTALL.md) في جذر المشروع.
+2. شغّل `codex` من ذلك المجلد.
+3. *Follow INSTALL.md and bootstrap this workspace.*
+4. تحقق من: `~/.codex/config.toml` و`AGENTS.md`.
+
+### وكلاء مدعومون آخرون
+
+| الوكيل | ملف الدخول | مسار MCP | ملاحظات |
+|--------|------------|----------|---------|
+| GitHub Copilot | `.github/copilot-instructions.md` | `.vscode/mcp.json` | يقرأ `AGENTS.md` أيضًا |
+| Antigravity | `AGENTS.md` | `.ai-stack/mcp.antigravity.json` | وجّه Antigravity إلى MCP المشروع |
+| Gemini CLI | `GEMINI.md` | `~/.gemini/settings.json` | مؤشر رفيع → `AGENTS.md` |
+| Windsurf | `.windsurfrules` | — | قواعد في `.windsurf/rules/` |
+| Cline / Roo | `.clinerules` | — | مؤشر رفيع → `AGENTS.md` |
+
+## خيارات تثبيت متقدمة
+
+```bash
+git clone git@github-hossein:hossein-mohseni/synora.git
+cd synora
+```
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.0.0/INSTALL.md -o INSTALL.md
+```
+
+## الإصدارات والنشر
+
+| وسم المستودع | إصدار المكدس | المعنى |
+|--------------|--------------|--------|
+| `v4.0.0` | `4.0` | الإصدار الحالي — أول نشر عام |
+| `v4.1.0` | `4.1` | مستقبلي — راجع [CHANGELOG](CHANGELOG.ar.md) |
+
+- **إصدار المستودع** (`v4.0.0`) — ما تستنسخه أو تنزّله.
+- **إصدار المكدس** (`4.0` في manifest) — ما يتحقق منه المثبّت عند بدء الجلسة.
+
+السجل: [CHANGELOG.ar.md](CHANGELOG.ar.md).
+
+## المتطلبات الأساسية
+
+| المتطلب | يُستخدم لـ |
+|---------|------------|
+| **git** | الاستنساخ، manifest، اكتشاف مساحة العمل |
+| **Node.js 18+** و **npm** | headroom، rtk، agent-browser |
+| **Python 3.10+** | codebase-memory-mcp، graphify، semble |
+| **uv** (موصى به) أو **pipx** | تثبيت أدوات Python |
+
+## التحقق من التثبيت
+
+```bash
+cat .ai-stack/manifest.json | grep '"version"'
+codebase-memory-mcp --version
+graphify --version
+rtk --version
+grep -c 'AI-STACK v4' AGENTS.md
+```
+
+المرحلة 17 في [INSTALL.md](INSTALL.md) تشغّل قائمة تحقق كاملة تلقائيًا.
+
+## استكشاف الأخطاء
+
+| المشكلة | الحل |
+|---------|------|
+| إعادة تثبيت كل جلسة | تحقق من `"version": "4.0"` في manifest |
+| خوادم MCP مكررة | أعد الإقلاع؛ الدمج بالمفتاح |
+| graphify نفاد ذاكرة | `--no-cluster` تلقائيًا |
+| semble بلا `index` | `semble search . --top-k 1` |
+| الأداة ليست في PATH | أضف `$HOME/.local/bin` |
+
+## الأسئلة الشائعة
+
+**هل إعادة تشغيل INSTALL.md آمنة؟** نعم — Synora idempotent.
+
+**عدة وكلاء على نفس المستودع؟** نعم — `AGENTS.md` واحد وMCP مشترك.
+
+**الترقية من 4.0 إلى 4.1؟** checkout الوسم المناسب وأعد فتح [INSTALL.md](INSTALL.md).
+
+## هيكل المشروع
+
+```
+synora/
+├── README.md / README.zh.md / README.fa.md / README.ar.md
+├── INSTALL.md
+├── CHANGELOG.md / CHANGELOG.ar.md / …
+├── LICENSE
+└── .ai-stack/
+```
+
+## شكر خاص
+
+| المشروع | المستودع | الدور في Synora |
+|---------|----------|-----------------|
+| codebase-memory-mcp | [DeusData/codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | خادم MCP للرسم المعرفي |
+| graphify | [safishamsi/graphify](https://github.com/safishamsi/graphify) | رسوم معرفية |
+| semble | [MinishLab/semble](https://github.com/MinishLab/semble) | بحث دلالي MCP |
+| headroom | [chopratejas/headroom](https://github.com/chopratejas/headroom) | ضغط السياق |
+| rtk | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | وكيل تقليل الرموز |
+| agent-browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | أتمتة المتصفح |
+
+إذا كنت من maintainers أحد هذه المشاريع وتريد تعديل الإسناد، افتح issue.
+
+## الترخيص
+
+[Apache License 2.0](LICENSE)
+
+</div>

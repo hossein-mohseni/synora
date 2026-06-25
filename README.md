@@ -1,13 +1,18 @@
-# Synora
+<div align="center">
 
-> AI optimization stack for coding agents. Faster context, fewer tokens, smarter workflows.
+**English** · [中文](README.zh.md) · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/badge/release-v4.0.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0)
 [![Stack](https://img.shields.io/badge/stack-4.0-orange.svg)](INSTALL.md)
 
-## What is Synora?
+</div>
 
+# Synora
+
+> AI optimization stack for coding agents. Faster context, fewer tokens, smarter workflows.
+
+## What is Synora?
 Synora is a **model-agnostic, idempotent optimization layer** for AI coding agents. Drop [INSTALL.md](INSTALL.md) into any project, tell your agent to follow it, and Synora bootstraps a full pipeline: persistent code memory, semantic search, knowledge graphs, context compression, token reduction, and behavioral rules — configured once for **every** supported agent via a single `AGENTS.md` source of truth.
 
 ## Quick start (recommended)
@@ -132,7 +137,7 @@ Synora uses **semver Git tags** aligned with the **stack version** inside `.ai-s
 | Repo tag | Stack version | Meaning |
 |----------|---------------|---------|
 | `v4.0.0` | `4.0` | Current release — initial public docs + installer |
-| `v4.1.0` | `4.1` | Future — stack manifest bump, see [CHANGELOG.md](CHANGELOG.md) |
+| `v4.1.0` | `4.1` | Future — stack manifest bump, see [CHANGELOG](CHANGELOG.md) |
 
 - **Repo version** (`v4.0.0`) — what you clone or curl; tagged on GitHub.
 - **Stack version** (`4.0` in manifest) — what the installer checks at session bootstrap.
@@ -203,8 +208,11 @@ headroom and rtk fall back to behavioral rules if install fails. MCP servers (co
 ```
 synora/
 ├── README.md          ← you are here
+├── README.zh.md       ← 中文
+├── README.fa.md       ← فارسی
+├── README.ar.md       ← العربية
 ├── INSTALL.md         ← agent-executable bootstrap (Phases A–18)
-├── CHANGELOG.md       ← release history
+├── CHANGELOG.md       ← release history (multilingual)
 ├── LICENSE            ← Apache 2.0
 └── .ai-stack/         ← created on install (manifest, cache, helpers)
 ```

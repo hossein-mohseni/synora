@@ -1,0 +1,204 @@
+<div dir="rtl">
+
+<div align="center">
+
+[English](README.md) · [中文](README.zh.md) · **فارسی** · [العربية](README.ar.md)
+
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/badge/release-v4.0.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0)
+[![Stack](https://img.shields.io/badge/stack-4.0-orange.svg)](INSTALL.md)
+
+</div>
+
+# Synora
+
+> پشته بهینه‌سازی AI برای عامل‌های کدنویسی. زمینه سریع‌تر، توکن کمتر، گردش‌کار هوشمندتر.
+
+## Synora چیست؟
+
+Synora یک **لایه بهینه‌سازی مستقل از مدل و توانی** برای عامل‌های کدنویسی AI است. [INSTALL.md](INSTALL.md) را در هر پروژه قرار دهید، به عامل بگویید آن را دنبال کند، و Synora خط لوله کامل را راه‌اندازی می‌کند: حافظه پایدار کد، جستجوی معنایی، گراف‌های دانش، فشرده‌سازی زمینه، کاهش توکن و قوانین رفتاری — یک‌بار برای **همه** عامل‌های پشتیبانی‌شده از طریق یک `AGENTS.md` واحد.
+
+## شروع سریع (پیشنهادی)
+
+1. [INSTALL.md](INSTALL.md) را در عامل AI خود باز کنید (Cursor، Claude Code، Codex و غیره).
+2. بگویید: **«Follow INSTALL.md and bootstrap this workspace.»**
+3. عامل یک‌بار فازهای A–18 را اجرا می‌کند (نصب ابزارها، نوشتن پیکربندی، ایندکس کدبیس).
+4. در هر جلسه بعدی، عامل `.ai-stack/manifest.json` را می‌خواند و خط لوله را **فعال** می‌کند بدون نصب مجدد.
+
+## خط لوله پشته
+
+```mermaid
+flowchart LR
+  subgraph bootstrap [SessionBootstrap]
+    Manifest[".ai-stack/manifest.json"]
+    InstallDoc["INSTALL.md"]
+  end
+  subgraph tools [Tools]
+    CBM["codebase-memory-mcp"]
+    Graphify["graphify"]
+    Semble["semble"]
+    RTK["rtk"]
+    Headroom["headroom"]
+    Browser["agent-browser"]
+  end
+  subgraph config [GeneratedConfig]
+    AgentsMD["AGENTS.md"]
+    MCP["MCP configs"]
+  end
+  InstallDoc --> Manifest
+  InstallDoc --> tools
+  InstallDoc --> config
+  Manifest -->|"version 4.0"| AgentsMD
+  AgentsMD --> CBM --> Graphify --> Semble --> RTK --> Headroom
+```
+
+**ترتیب اجرا در هر درخواست:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → اجرا (+ agent-browser برای UI، grill-me قبل از تصمیم، pre-mortem بعد از آن).
+
+## محتوای پشته
+
+| ابزار | نوع | نقش |
+|-------|-----|-----|
+| [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | سرور MCP | گراف دانش پایدار، ~۱۲۰× توکن کمتر نسبت به grep/read |
+| [graphify](https://github.com/safishamsi/graphify) | CLI | گراف دانش دامنه‌ای برای هر ریشه منبع |
+| [semble](https://github.com/MinishLab/semble) | سرور MCP | جستجوی معنایی کد (~۹۸٪ توکن کمتر) |
+| [headroom](https://github.com/chopratejas/headroom) | npm | فشرده‌سازی زمینه (۶۰–۹۵٪) |
+| [rtk](https://github.com/rtk-ai/rtk) | CLI | پروکسی کاهش توکن (۶۰–۹۰٪ صرفه‌جویی) |
+| [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | خودکارسازی مرورگر واقعی |
+| prompt-master | قانون رفتاری | طبقه‌بندی وظیفه قبل از اجرا (۹ حالت) |
+| caveman ultra | قانون رفتاری | خروجی حداقلی (~۶۵٪ کاهش توکن) |
+| grill-me | قانون رفتاری | آزمون استرس طرح (یک سؤال در هر بار) |
+| pre-mortem | قانون رفتاری | تحلیل ریسک با فرض شکست |
+
+قوانین رفتاری دستورالعمل‌های بومی Synora در `AGENTS.md` و پیکربندی عامل هستند — بسته قابل نصب جداگانه نیستند.
+
+## نصب بر اساس عامل
+
+### Cursor
+
+1. این مخزن را کلون یا کپی کنید (یا فقط [INSTALL.md](INSTALL.md) را اضافه کنید).
+2. پروژه را در Cursor باز کنید و چت عامل را شروع کنید.
+3. [INSTALL.md](INSTALL.md) را ضمیمه کنید و بگویید: *Follow INSTALL.md and bootstrap this workspace.*
+4. پس از راه‌اندازی تأیید کنید:
+   - `.ai-stack/manifest.json` مقدار `"version": "4.0"` را نشان دهد
+   - `AGENTS.md` یک بلوک مدیریت‌شده `AI-STACK v4` داشته باشد
+   - MCP در `~/.cursor/mcp.json` ادغام شده باشد
+   - `.cursor/rules/*.mdc` از قوانین مشترک آینه شده باشد
+
+### Claude Code
+
+1. [INSTALL.md](INSTALL.md) را در ریشه پروژه قرار دهید.
+2. Claude Code را در آن پوشه اجرا کنید.
+3. درخواست: *Follow INSTALL.md and bootstrap this workspace.*
+4. پس از راه‌اندازی: `./.mcp.json`، `CLAUDE.md` → `AGENTS.md`، manifest نسخه `4.0`.
+
+### Codex CLI (ChatGPT)
+
+1. [INSTALL.md](INSTALL.md) را در ریشه پروژه قرار دهید.
+2. `codex` را از آن پوشه اجرا کنید.
+3. درخواست: *Follow INSTALL.md and bootstrap this workspace.*
+4. پس از راه‌اندازی: `~/.codex/config.toml` و `AGENTS.md` را بررسی کنید.
+
+### سایر عامل‌های پشتیبانی‌شده
+
+| عامل | فایل ورودی | مسیر MCP | یادداشت |
+|------|------------|----------|---------|
+| GitHub Copilot | `.github/copilot-instructions.md` | `.vscode/mcp.json` | `AGENTS.md` را هم می‌خواند |
+| Antigravity | `AGENTS.md` | `.ai-stack/mcp.antigravity.json` | Antigravity را به MCP پروژه متصل کنید |
+| Gemini CLI | `GEMINI.md` | `~/.gemini/settings.json` | اشاره‌گر نازک → `AGENTS.md` |
+| Windsurf | `.windsurfrules` | — | قوانین در `.windsurf/rules/` |
+| Cline / Roo | `.clinerules` | — | اشاره‌گر نازک → `AGENTS.md` |
+
+## گزینه‌های پیشرفته نصب
+
+**کلون سپس راه‌اندازی:**
+
+```bash
+git clone git@github-hossein:hossein-mohseni/synora.git
+cd synora
+```
+
+**دریافت INSTALL.md بدون کلون:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.0.0/INSTALL.md -o INSTALL.md
+```
+
+## نسخه‌گذاری و انتشار
+
+Synora از **برچسب‌های Git معنایی** هم‌تراز با **نسخه پشته** در `.ai-stack/manifest.json` استفاده می‌کند.
+
+| برچسب مخزن | نسخه پشته | معنی |
+|------------|-----------|------|
+| `v4.0.0` | `4.0` | انتشار فعلی — مستندات و نصب‌کننده عمومی اول |
+| `v4.1.0` | `4.1` | آینده — ارتقای manifest، [CHANGELOG](CHANGELOG.fa.md) را ببینید |
+
+تاریخچه انتشار: [CHANGELOG.fa.md](CHANGELOG.fa.md).
+
+## پیش‌نیازها
+
+| نیاز | استفاده |
+|------|---------|
+| **git** | کلون، manifest، کشف workspace |
+| **Node.js 18+** و **npm** | headroom، rtk، agent-browser |
+| **Python 3.10+** | codebase-memory-mcp، graphify، semble |
+| **uv** (پیشنهادی) یا **pipx** | نصب ابزارهای Python |
+
+## تأیید نصب
+
+```bash
+cat .ai-stack/manifest.json | grep '"version"'
+codebase-memory-mcp --version
+graphify --version
+rtk --version
+grep -c 'AI-STACK v4' AGENTS.md
+```
+
+فاز ۱۷ در [INSTALL.md](INSTALL.md) چک‌لیست کامل را خودکار اجرا می‌کند.
+
+## عیب‌یابی
+
+| مشکل | راه‌حل |
+|------|--------|
+| نصب مجدد هر جلسه | `.ai-stack/manifest.json` — `"version"` باید `"4.0"` باشد |
+| سرورهای MCP تکراری | راه‌اندازی مجدد؛ ادغام با کلید |
+| graphify OOM | بازگشت خودکار به `--no-cluster` |
+| semble بدون `index` | `semble search . --top-k 1` |
+| ابزار در PATH نیست | `$HOME/.local/bin` را به shell اضافه کنید |
+
+## پرسش‌های متداول
+
+**اجرای مجدد INSTALL.md امن است؟** بله — Synora توانی است.
+
+**چند عامل روی یک مخزن؟** بله — یک `AGENTS.md`، اشاره‌گرهای نازک، MCP مشترک.
+
+**ارتقا از ۴.۰ به ۴.۱؟** برچسب Git منطبق را checkout کنید و [INSTALL.md](INSTALL.md) را دوباره باز کنید.
+
+## ساختار پروژه
+
+```
+synora/
+├── README.md / README.zh.md / README.fa.md / README.ar.md
+├── INSTALL.md
+├── CHANGELOG.md / CHANGELOG.fa.md / …
+├── LICENSE
+└── .ai-stack/
+```
+
+## سپاس ویژه
+
+| پروژه | مخزن | نقش در Synora |
+|-------|------|---------------|
+| codebase-memory-mcp | [DeusData/codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | سرور MCP گراف دانش |
+| graphify | [safishamsi/graphify](https://github.com/safishamsi/graphify) | گراف‌های دانش دامنه‌ای |
+| semble | [MinishLab/semble](https://github.com/MinishLab/semble) | جستجوی معنایی MCP |
+| headroom | [chopratejas/headroom](https://github.com/chopratejas/headroom) | فشرده‌سازی زمینه |
+| rtk | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | پروکسی کاهش توکن |
+| agent-browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | خودکارسازی مرورگر |
+
+اگر نگهدارنده یکی از این پروژه‌ها هستید و می‌خواهید قدردانی اصلاح شود، issue باز کنید.
+
+## مجوز
+
+[Apache License 2.0](LICENSE)
+
+</div>
