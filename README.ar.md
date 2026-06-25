@@ -44,32 +44,47 @@ uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora verify
 
 ## خط أنابيب المكدس
 
+لدى Synora مساران: **bootstrap** (مرة لكل مشروع) و**وقت التشغيل** (كل طلب وكيل).
+
+### مسار تثبيت bootstrap
+
 ```mermaid
-flowchart LR
-  subgraph bootstrap [SessionBootstrap]
-    Manifest[".ai-stack/manifest.json"]
-    InstallDoc["INSTALL.md"]
-  end
-  subgraph tools [Tools]
-    CBM["codebase-memory-mcp"]
-    Graphify["graphify"]
-    Semble["semble"]
-    RTK["rtk"]
-    Headroom["headroom"]
-    Browser["agent-browser"]
-  end
-  subgraph config [GeneratedConfig]
-    AgentsMD["AGENTS.md"]
-    MCP["MCP configs"]
-  end
-  InstallDoc --> Manifest
-  InstallDoc --> tools
-  InstallDoc --> config
-  Manifest -->|"version 4.0"| AgentsMD
-  AgentsMD --> CBM --> Graphify --> Semble --> RTK --> Headroom
+flowchart TB
+  start["synora bootstrap"] --> detect["اكتشاف ACLI على الجهاز"]
+  detect --> pick["مُنتقي تفاعلي"]
+  pick --> p2["المرحلة 2: scaffold"]
+  p2 --> p3["المرحلة 3: codebase-memory-mcp + index"]
+  p3 --> p4["المرحلة 4: graphify + رسوم لكل جذر"]
+  p4 --> p5["المرحلة 5: semble + warmup"]
+  p5 --> p6["المرحلة 6: headroom"]
+  p6 --> p7["المرحلة 7: rtk"]
+  p7 --> p8["المرحلة 8: agent-browser"]
+  p8 --> p9["المرحلة 9: دمج MCP لكل الوكلاء"]
+  p9 --> p10["المرحلة 10-12: AGENTS.md + قواعد"]
+  p10 --> p13["المرحلة 13-14: orchestrator"]
+  p13 --> p18["المرحلة 18: manifest.json"]
 ```
 
-**ترتيب التشغيل لكل طلب:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → تنفيذ (+ agent-browser للواجهة، grill-me قبل القرار، pre-mortem بعده).
+### مسار طلب وقت التشغيل (كل جلسة، كل طلب)
+
+يطابق الترتيب القياسي في [INSTALL.md](INSTALL.md) و`AGENTS.md`:
+
+```mermaid
+flowchart TB
+  input[INPUT] --> s1["1 codebase-memory-mcp"]
+  s1 --> s2["2 graphify"]
+  s2 --> s3["3 semble"]
+  s3 --> s4["4 rtk"]
+  s4 --> s5["5 headroom"]
+  s5 --> s6["6 prompt-master"]
+  s6 --> s7["7 caveman ultra"]
+  s7 --> exec[EXECUTE]
+  exec -->|واجهة_المتصفح| browser["agent-browser"]
+  exec -->|قبل_القرار| grill["grill-me"]
+  exec -->|بعد_القرار| premortem["pre-mortem"]
+```
+
+**ترتيب وقت التشغيل:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → تنفيذ؛ مع agent-browser / grill-me / pre-mortem عند الحاجة.
 
 ## محتويات المكدس
 

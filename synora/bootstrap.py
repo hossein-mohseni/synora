@@ -62,30 +62,30 @@ def run_bootstrap(
 
     if dry_run:
         console.print("[yellow]Dry run - no files written.[/yellow]")
-        console.print("Would run: scaffold -> tools -> MCP -> AGENTS.md -> rules -> orchestrator")
+        install_tools(ws, dry_run=True, console=console)
+        console.print("\nWould also run: scaffold -> MCP -> AGENTS.md -> rules -> orchestrator")
         return 0
 
-    console.print("\n[cyan]Phase 2[/cyan] Scaffold...")
+    console.print("\n[bold]Phase 2[/bold] Scaffold...")
     scaffold(root)
 
-    console.print("[cyan]Phase 3-8[/cyan] Install tools...")
-    tool_versions = install_tools(ws, skip_tools=skip_tools)
+    tool_versions = install_tools(ws, skip_tools=skip_tools, console=console)
 
-    console.print("[cyan]Phase 9[/cyan] Register MCP servers...")
+    console.print("\n[bold]Phase 9[/bold] Register MCP servers...")
     mcp_paths = register_all_mcp(root)
     for p in mcp_paths:
         console.print(f"  merged MCP -> {p}")
 
-    console.print("[cyan]Phase 10-12[/cyan] Write AGENTS.md, pointers, rules...")
+    console.print("[bold]Phase 10-12[/bold] Write AGENTS.md, pointers, rules...")
     write_agents_md(root, ws)
     write_pointer_files(root)
     write_shared_rules(root)
 
-    console.print("[cyan]Phase 13-14[/cyan] Orchestrator + npm scripts...")
+    console.print("[bold]Phase 13-14[/bold] Orchestrator + npm scripts...")
     write_orchestrator(root)
     merge_npm_scripts(root)
 
-    console.print("[cyan]Phase 18[/cyan] Write manifest...")
+    console.print("[bold]Phase 18[/bold] Write manifest...")
     write_manifest(
         root,
         host=host,

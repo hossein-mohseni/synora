@@ -42,32 +42,47 @@ uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora verify
 
 ## 技术栈流水线
 
+Synora 有两条流程：**引导安装**（每个项目一次）和**运行时**（每次代理请求）。
+
+### 引导安装流程
+
 ```mermaid
-flowchart LR
-  subgraph bootstrap [SessionBootstrap]
-    Manifest[".ai-stack/manifest.json"]
-    InstallDoc["INSTALL.md"]
-  end
-  subgraph tools [Tools]
-    CBM["codebase-memory-mcp"]
-    Graphify["graphify"]
-    Semble["semble"]
-    RTK["rtk"]
-    Headroom["headroom"]
-    Browser["agent-browser"]
-  end
-  subgraph config [GeneratedConfig]
-    AgentsMD["AGENTS.md"]
-    MCP["MCP configs"]
-  end
-  InstallDoc --> Manifest
-  InstallDoc --> tools
-  InstallDoc --> config
-  Manifest -->|"version 4.0"| AgentsMD
-  AgentsMD --> CBM --> Graphify --> Semble --> RTK --> Headroom
+flowchart TB
+  start["synora bootstrap"] --> detect["检测设备上的 ACLI"]
+  detect --> pick["交互式选择器"]
+  pick --> p2["阶段 2：脚手架"]
+  p2 --> p3["阶段 3：codebase-memory-mcp + 索引"]
+  p3 --> p4["阶段 4：graphify + 各根图谱"]
+  p4 --> p5["阶段 5：semble + 预热"]
+  p5 --> p6["阶段 6：headroom"]
+  p6 --> p7["阶段 7：rtk"]
+  p7 --> p8["阶段 8：agent-browser"]
+  p8 --> p9["阶段 9：合并所有代理的 MCP"]
+  p9 --> p10["阶段 10-12：AGENTS.md + 规则"]
+  p10 --> p13["阶段 13-14：编排器"]
+  p13 --> p18["阶段 18：manifest.json"]
 ```
 
-**每次请求的运行顺序：** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → 执行（UI 任务用 agent-browser；决策前 grill-me；之后 pre-mortem）。
+### 运行时请求流程（每次会话、每次请求）
+
+与 [INSTALL.md](INSTALL.md) 和 `AGENTS.md` 中的规范顺序一致：
+
+```mermaid
+flowchart TB
+  input[INPUT] --> s1["1 codebase-memory-mcp"]
+  s1 --> s2["2 graphify"]
+  s2 --> s3["3 semble"]
+  s3 --> s4["4 rtk"]
+  s4 --> s5["5 headroom"]
+  s5 --> s6["6 prompt-master"]
+  s6 --> s7["7 caveman ultra"]
+  s7 --> exec[EXECUTE]
+  exec -->|浏览器_UI| browser["agent-browser"]
+  exec -->|决策前| grill["grill-me"]
+  exec -->|决策后| premortem["pre-mortem"]
+```
+
+**运行时顺序：** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → 执行；需要时使用 agent-browser / grill-me / pre-mortem。
 
 ## 技术栈内容
 

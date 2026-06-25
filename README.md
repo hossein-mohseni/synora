@@ -47,32 +47,47 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.10+.
 
 ## Stack pipeline
 
+Synora has two flows: **bootstrap** (once per project) and **runtime** (every agent request).
+
+### Bootstrap install flow
+
 ```mermaid
-flowchart LR
-  subgraph bootstrap [SessionBootstrap]
-    Manifest[".ai-stack/manifest.json"]
-    InstallDoc["INSTALL.md"]
-  end
-  subgraph tools [Tools]
-    CBM["codebase-memory-mcp"]
-    Graphify["graphify"]
-    Semble["semble"]
-    RTK["rtk"]
-    Headroom["headroom"]
-    Browser["agent-browser"]
-  end
-  subgraph config [GeneratedConfig]
-    AgentsMD["AGENTS.md"]
-    MCP["MCP configs"]
-  end
-  InstallDoc --> Manifest
-  InstallDoc --> tools
-  InstallDoc --> config
-  Manifest -->|"version 4.1"| AgentsMD
-  AgentsMD --> CBM --> Graphify --> Semble --> RTK --> Headroom
+flowchart TB
+  start["synora bootstrap"] --> detect["Detect ACLIs on device"]
+  detect --> pick["Interactive picker"]
+  pick --> p2["Phase 2: scaffold"]
+  p2 --> p3["Phase 3: codebase-memory-mcp + index"]
+  p3 --> p4["Phase 4: graphify + per-root graphs"]
+  p4 --> p5["Phase 5: semble + warmup"]
+  p5 --> p6["Phase 6: headroom"]
+  p6 --> p7["Phase 7: rtk"]
+  p7 --> p8["Phase 8: agent-browser"]
+  p8 --> p9["Phase 9: MCP merge all agents"]
+  p9 --> p10["Phase 10-12: AGENTS.md + rules"]
+  p10 --> p13["Phase 13-14: orchestrator"]
+  p13 --> p18["Phase 18: manifest.json"]
 ```
 
-**Runtime order per request:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → execute (+ agent-browser for UI, grill-me before deciding, pre-mortem after).
+### Runtime request flow (every session, every request)
+
+Matches the canonical order in [INSTALL.md](INSTALL.md) and `AGENTS.md`:
+
+```mermaid
+flowchart TB
+  input[INPUT] --> s1["1 codebase-memory-mcp"]
+  s1 --> s2["2 graphify"]
+  s2 --> s3["3 semble"]
+  s3 --> s4["4 rtk"]
+  s4 --> s5["5 headroom"]
+  s5 --> s6["6 prompt-master"]
+  s6 --> s7["7 caveman ultra"]
+  s7 --> exec[EXECUTE]
+  exec -->|browser_UI_task| browser["agent-browser"]
+  exec -->|before_deciding| grill["grill-me"]
+  exec -->|after_deciding| premortem["pre-mortem"]
+```
+
+**Runtime order:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → execute, with agent-browser / grill-me / pre-mortem when the task requires them.
 
 ## What's in the stack
 
