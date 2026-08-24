@@ -15,6 +15,36 @@ All notable changes to Synora are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [4.1.3] - 2026-08-24
+
+### Added
+
+- **ponytail** always-on behavioral rule (lazy-senior code ladder) in AGENTS.md + shared rules fan-out
+  ([DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail))
+- **MCP init + health**: register codebase-memory, semble, graphify, headroom; `synora mcp-health`
+  runs initialize handshake; bootstrap Phase 9 smoke-tests servers for IDE readiness
+- **Skills double-check**: `synora skills-check` + verify Phase 17 assert AGENTS.md pipeline skills,
+  all RULES fan-out (`.ai-stack/rules`, `.cursor/rules/*.mdc` alwaysApply, Windsurf, GitHub), pointers
+- Upstream links for all behavioral tools: [prompt-master](https://github.com/nidhinjs/prompt-master),
+  [caveman](https://github.com/JuliusBrussee/caveman),
+  [grill-me](https://github.com/bradford-marais/grill-me),
+  [pre-mortem](https://github.com/AndyShaman/premortem)
+
+### Changed
+
+- CLI / docs pin **`@v4.1.3`**; release badge and versioning table updated
+- `synora bootstrap`: labeled Phases 0–18, auto Phase 17 verify, live per-tool install progress
+- Refuses bootstrap of `$HOME` / `/root` unless `--force`; prefer `--path <project>`
+- Tool install: curl `install.sh` fallbacks for codebase-memory-mcp and rtk; agent-browser smoke test
+- Manifest `flowHash` hashes only the AGENTS.md managed block
+- New flags: `--skip-verify`, `--globals` (user-level pointers)
+- MCP: fix semble args (drop trailing `mcp`); prefer `uvx` for codebase-memory; absolute paths;
+  project `.cursor/mcp.json`; graphify MCP only when `graph.json` exists
+- headroom install prefers `headroom-ai[mcp]` so `headroom mcp serve` works
+- INSTALL.md / README (EN/ZH/FA/AR): pipeline includes ponytail; Special Thanks lists every stack tool
+
 ## [4.1.2] - 2026-06-25
 
 ### Changed
@@ -49,27 +79,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - INSTALL.md section: AUTO INSTALL VIA UV
 - README updates (EN/ZH/FA/AR) with dual install paths (uv + manual)
 
-### Changed
-
-- INSTALL.md stack version 4.0 → 4.1; manifest gate updated
-- AGENTS.md bootstrap text references `synora bootstrap` as alternative to INSTALL.md
-
 ## [4.0.0] - 2026-06-25
 
 ### Added
 
-- Public README with quick start, stack pipeline diagram, and tool reference table
-- Tiered per-agent install guides (Cursor, Claude Code, Codex detailed; others in table)
-- [INSTALL.md](INSTALL.md) — renamed from `UNIVERSAL_AI_STACK.md`, Synora-branded bootstrap spec (stack v4.0)
-- Versioning and release documentation (repo tags ↔ stack manifest version)
-- Prerequisites, verification steps, troubleshooting, and FAQ
-- Special Thanks section acknowledging upstream open-source dependencies
-- README translations: Chinese, Persian, and Arabic with centered language switcher
+- Initial public release: README, INSTALL.md, CHANGELOG, Apache-2.0 license
+- Agent-bootstrap installer for stack 4.0
 
-### Changed
-
-- Install doc self-references updated from `UNIVERSAL_AI_STACK.md` to `INSTALL.md`
-
+[Unreleased]: https://github.com/hossein-mohseni/synora/compare/v4.1.3...HEAD
+[4.1.3]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.3
 [4.1.2]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2
 [4.1.1]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.1
 [4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0

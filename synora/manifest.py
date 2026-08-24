@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from synora.constants import STACK_VERSION
+from synora.constants import MANAGED_END, MANAGED_START, STACK_VERSION
 
 
 def manifest_path(project_root: Path) -> Path:
@@ -29,9 +30,14 @@ def is_installed(project_root: Path) -> bool:
 
 
 def flow_hash(agents_md: Path) -> str:
+    """Hash only the managed AI-STACK block (matches INSTALL.md Phase 18)."""
     if not agents_md.exists():
         return ""
-    return hashlib.sha256(agents_md.read_text(encoding="utf-8").encode()).hexdigest()
+    text = agents_md.read_text(encoding="utf-8")
+    pattern = re.escape(MANAGED_START) + r"[\s\S]*?" + re.escape(MANAGED_END)
+    match = re.search(pattern, text)
+    payload = match.group(0) if match else text
+    return hashlib.sha256(payload.encode()).hexdigest()
 
 
 def write_manifest(

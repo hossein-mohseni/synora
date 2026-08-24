@@ -15,6 +15,29 @@ Synora 的所有重要变更均记录于此。
 格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，
 本项目遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [未发布]
+
+## [4.1.3] - 2026-08-24
+
+### 新增
+
+- **ponytail** 始终开启行为规则（[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)）
+- **MCP 初始化与健康检查**：`synora mcp-health`；bootstrap 第 9 阶段冒烟测试
+- **技能双检**：`synora skills-check` + verify 第 17 阶段
+- 行为工具上游链接：[prompt-master](https://github.com/nidhinjs/prompt-master)、[caveman](https://github.com/JuliusBrussee/caveman)、[grill-me](https://github.com/bradford-marais/grill-me)、[pre-mortem](https://github.com/AndyShaman/premortem)
+
+### 变更
+
+- 文档与 CLI 固定 **`@v4.1.3`**；特别鸣谢列出全部栈工具
+- bootstrap 阶段 0–18 标注、`--skip-verify` / `--globals`、MCP 路径与 semble 参数修复等
+
+## [4.1.2] - 2026-06-25
+
+### 变更
+
+- Bootstrap 阶段 3–8：按工具实时安装进度
+- README 管线拆分为引导安装 vs 运行时请求（中/英/波斯/阿）
+
 ## [4.1.1] - 2026-06-25
 
 ### 新增
@@ -57,6 +80,9 @@ Synora 的所有重要变更均记录于此。
 
 - 安装文档自引用由 `UNIVERSAL_AI_STACK.md` 更新为 `INSTALL.md`
 
+[未发布]: https://github.com/hossein-mohseni/synora/compare/v4.1.3...HEAD
+[4.1.3]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.3
+[4.1.2]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2
 [4.1.1]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.1
 [4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0
 [4.0.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0

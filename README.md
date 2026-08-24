@@ -7,7 +7,7 @@
 **English** · [中文](README.zh.md) · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.1.2-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2)
+[![Release](https://img.shields.io/badge/release-v4.1.3-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.3)
 [![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
 <br /><br />
@@ -29,23 +29,29 @@ Synora is a **model-agnostic, idempotent optimization layer** for AI coding agen
 ### Auto install (uv) — recommended for terminal
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap
 ```
 
 Detects **all AI agent CLIs** on your device (Cursor, Claude Code, Codex, etc.) and shows an interactive keyboard picker (checkbox or confirm). Configs are written for all agents; your selection sets verify focus and `selectedAgents` in the manifest.
 
 ```bash
 # List every ACLI found on this machine
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora detect
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora detect
 
-# Verify after install (highlights selected ACLIs)
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora verify
+# Verify after install (highlights selected ACLIs + MCP health)
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora verify
+
+# MCP initialize health only (codebase-memory, semble, graphify, headroom)
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora mcp-health
+
+# Skills / rules double-check (AGENTS.md pipeline + .cursor/rules fan-out)
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora skills-check
 
 # CI / non-interactive
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora bootstrap --no-interactive --agents all
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap --no-interactive --agents all
 ```
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.10+.
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.10+. After bootstrap, **reload the IDE MCP panel** (Cursor Settings → MCP, or Claude `/mcp`) so the registered servers show as active.
 
 ### Manual install (agent-bootstrap)
 
@@ -89,31 +95,33 @@ flowchart TB
   s3 --> s4["4 rtk"]
   s4 --> s5["5 headroom"]
   s5 --> s6["6 prompt-master"]
-  s6 --> s7["7 caveman ultra"]
-  s7 --> exec[EXECUTE]
+  s6 --> s7["7 ponytail"]
+  s7 --> s8["8 caveman ultra"]
+  s8 --> exec[EXECUTE]
   exec -->|browser_UI_task| browser["agent-browser"]
   exec -->|before_deciding| grill["grill-me"]
   exec -->|after_deciding| premortem["pre-mortem"]
 ```
 
-**Runtime order:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → execute, with agent-browser / grill-me / pre-mortem when the task requires them.
+**Runtime order:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → **ponytail** → caveman ultra → execute, with agent-browser / grill-me / pre-mortem when the task requires them.
 
 ## What's in the stack
 
 | Tool | Type | Purpose |
 |------|------|---------|
 | [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | MCP server | Persistent knowledge graph, ~120× fewer tokens vs grep/read |
-| [graphify](https://github.com/safishamsi/graphify) | CLI | Per-domain knowledge graphs for each source root |
+| [graphify](https://github.com/safishamsi/graphify) | CLI + MCP | Per-domain graphs; MCP queries `graph.json` |
 | [semble](https://github.com/MinishLab/semble) | MCP server | Semantic code search (~98% fewer tokens) |
-| [headroom](https://github.com/chopratejas/headroom) | npm | Context compression (60–95% reduction) |
+| [headroom](https://github.com/chopratejas/headroom) | CLI + MCP | Context compression (60–95%); MCP compress/retrieve/stats |
 | [rtk](https://github.com/rtk-ai/rtk) | CLI | Token-reduction proxy (60–90% savings) |
 | [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | Real browser automation for UI tasks |
-| prompt-master | Behavioral rule | Task classification (9 modes) before executing |
-| caveman ultra | Behavioral rule | Minimal output (~65% token reduction) |
-| grill-me | Behavioral rule | Plan stress-testing (one question at a time) |
-| pre-mortem | Behavioral rule | Failure-first risk analysis |
+| [prompt-master](https://github.com/nidhinjs/prompt-master) | Behavioral rule | Synora task modes (9-way classify); upstream skill inspiration |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | Behavioral rule | Lazy-senior code ladder (~54% less code, always on) |
+| [caveman ultra](https://github.com/JuliusBrussee/caveman) | Behavioral rule | Minimal output (~65% token reduction) |
+| [grill-me](https://github.com/bradford-marais/grill-me) | Behavioral rule | Plan stress-testing (one question at a time) |
+| [pre-mortem](https://github.com/AndyShaman/premortem) | Behavioral rule | Failure-first risk analysis (tigers / elephants) |
 
-Behavioral rules are Synora-native instructions encoded in `AGENTS.md` and agent config files — not separate installable packages.
+Behavioral rules are encoded in `AGENTS.md` and agent config files (instruction-only). Synora adapts upstream skills for always-on / on-demand use across Cursor, Windsurf, Copilot, Claude Code, and more — see [Special Thanks](#special-thanks).
 
 ## Install by agent
 
@@ -123,10 +131,10 @@ Behavioral rules are Synora-native instructions encoded in `AGENTS.md` and agent
 2. Open the project in Cursor and start an agent chat.
 3. Attach or reference [INSTALL.md](INSTALL.md) and say: *"Follow INSTALL.md and bootstrap this workspace."*
 4. After bootstrap, verify:
-   - `.ai-stack/manifest.json` shows `"version": "4.0"`
+   - `.ai-stack/manifest.json` shows `"version": "4.1"`
    - `AGENTS.md` contains one `AI-STACK v4` managed block
    - MCP merged into `~/.cursor/mcp.json` (codebase-memory + semble)
-   - `.cursor/rules/*.mdc` mirrored from shared rules
+   - `.cursor/rules/*.mdc` mirrored from shared rules (incl. `ponytail.mdc`)
 
 ### Claude Code
 
@@ -136,7 +144,7 @@ Behavioral rules are Synora-native instructions encoded in `AGENTS.md` and agent
 4. After bootstrap, verify:
    - `./.mcp.json` has `codebase-memory` and `semble` servers
    - `CLAUDE.md` points to `AGENTS.md`
-   - `.ai-stack/manifest.json` version `4.0`
+   - `.ai-stack/manifest.json` version `4.1`
 
 ### Codex CLI (ChatGPT)
 
@@ -172,7 +180,7 @@ cd synora
 **Fetch INSTALL.md without cloning** (pin to a release):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.1.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.1.3/INSTALL.md -o INSTALL.md
 ```
 
 Then open `INSTALL.md` in your agent and bootstrap.
@@ -183,11 +191,13 @@ Synora uses **semver Git tags** aligned with the **stack version** inside `.ai-s
 
 | Repo tag | Stack version | Meaning |
 |----------|---------------|---------|
-| `v4.1.0` | `4.1` | Current release — uv CLI auto-install + stack 4.1 |
+| `v4.1.3` | `4.1` | Current release — MCP smoke, skills-check, ponytail, full tool links |
+| `v4.1.2` | `4.1` | ACLI picker + stack polish |
+| `v4.1.1` | `4.1` | Pipeline / progress fixes |
+| `v4.1.0` | `4.1` | uv CLI auto-install + stack 4.1 |
 | `v4.0.0` | `4.0` | Initial public docs + installer |
-| `v4.2.0` | `4.2` | Future — see [CHANGELOG](CHANGELOG.md) |
 
-- **Repo version** (`v4.1.0`) — what you clone, curl, or `uvx` from Git.
+- **Repo version** (`v4.1.3`) — what you clone, curl, or `uvx` from Git.
 - **Stack version** (`4.1` in manifest) — what the installer checks at session bootstrap.
 - **Managed-block marker** (`AI-STACK v4`) — idempotent update regions in config files.
 
@@ -247,7 +257,7 @@ Yes. Synora is idempotent — manifest checks, managed-block replacement, and MC
 Yes. One `AGENTS.md`, thin pointers per agent, shared MCP servers. Bootstrap writes configs for all agents.
 
 **How do I upgrade from stack 4.0 to 4.1?**  
-Run `uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora bootstrap --force`, or re-open [INSTALL.md](INSTALL.md) in your agent.
+Run `uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap --force`, or re-open [INSTALL.md](INSTALL.md) in your agent.
 
 **How do I upgrade from stack 4.1 to 4.2?**  
 Check out the matching Git tag, re-run `synora bootstrap` or open [INSTALL.md](INSTALL.md) in your agent.
@@ -278,11 +288,18 @@ Synora orchestrates excellent open-source tools built by others. We are grateful
 | Project | Repository | Role in Synora |
 |---------|------------|----------------|
 | codebase-memory-mcp | [DeusData/codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | Persistent knowledge-graph MCP server |
-| graphify | [safishamsi/graphify](https://github.com/safishamsi/graphify) | Per-domain knowledge graphs |
+| graphify | [safishamsi/graphify](https://github.com/safishamsi/graphify) | Per-domain knowledge graphs + MCP |
 | semble | [MinishLab/semble](https://github.com/MinishLab/semble) | Semantic code search via MCP |
-| headroom | [chopratejas/headroom](https://github.com/chopratejas/headroom) | Context compression |
+| headroom | [chopratejas/headroom](https://github.com/chopratejas/headroom) | Context compression + MCP |
 | rtk | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | CLI token-reduction proxy |
 | agent-browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | Browser automation for UI tasks |
+| prompt-master | [nidhinjs/prompt-master](https://github.com/nidhinjs/prompt-master) | Intent / routing inspiration for Synora task modes |
+| ponytail | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Lazy-senior minimal-code skill (always-on rule) |
+| caveman | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Terse output / caveman ultra mode |
+| grill-me | [bradford-marais/grill-me](https://github.com/bradford-marais/grill-me) | Plan stress-testing (one question at a time) |
+| pre-mortem | [AndyShaman/premortem](https://github.com/AndyShaman/premortem) | Failure-first risk analysis |
+
+Also related: [mattpocock/skills](https://github.com/mattpocock/skills) (`grill-me` skill family).
 
 If you maintain one of these projects and want attribution adjusted, open an issue — thank you for the work that makes Synora possible.
 

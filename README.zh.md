@@ -7,7 +7,7 @@
 [English](README.md) · **中文** · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.1.2-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2)
+[![Release](https://img.shields.io/badge/release-v4.1.3-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.3)
 [![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
 <br /><br />
@@ -30,14 +30,14 @@ Synora 是一个**与模型无关、幂等**的 AI 编程代理优化层。将 [
 ### 自动安装（uv）— 终端用户推荐
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap
 ```
 
 自动检测 AI 代理、安装工具、为所有受支持代理写入配置，并创建 manifest（技术栈 4.1）。
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora detect
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora verify
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora detect
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora verify
 ```
 
 需要 [uv](https://docs.astral.sh/uv/) 和 Python 3.10+。
@@ -84,14 +84,15 @@ flowchart TB
   s3 --> s4["4 rtk"]
   s4 --> s5["5 headroom"]
   s5 --> s6["6 prompt-master"]
-  s6 --> s7["7 caveman ultra"]
-  s7 --> exec[EXECUTE]
+  s6 --> s7["7 ponytail"]
+  s7 --> s8["8 caveman ultra"]
+  s8 --> exec[EXECUTE]
   exec -->|浏览器_UI| browser["agent-browser"]
   exec -->|决策前| grill["grill-me"]
   exec -->|决策后| premortem["pre-mortem"]
 ```
 
-**运行时顺序：** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → 执行；需要时使用 agent-browser / grill-me / pre-mortem。
+**运行时顺序：** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → **ponytail** → caveman ultra → 执行；需要时使用 agent-browser / grill-me / pre-mortem。
 
 ## 技术栈内容
 
@@ -103,12 +104,13 @@ flowchart TB
 | [headroom](https://github.com/chopratejas/headroom) | npm | 上下文压缩（60–95%） |
 | [rtk](https://github.com/rtk-ai/rtk) | CLI | Token 削减代理（节省 60–90%） |
 | [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | 真实浏览器自动化 |
-| prompt-master | 行为规则 | 执行前任务分类（9 种模式） |
-| caveman ultra | 行为规则 | 极简输出（约减少 65% Token） |
-| grill-me | 行为规则 | 计划压力测试（每次一问） |
-| pre-mortem | 行为规则 | 失败优先风险分析 |
+| [prompt-master](https://github.com/nidhinjs/prompt-master) | 行为规则 | 执行前任务分类（9 种模式） |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | 行为规则 | 懒惰高级工程师代码阶梯（~54% 更少代码，始终开启） |
+| [caveman ultra](https://github.com/JuliusBrussee/caveman) | 行为规则 | 极简输出（约减少 65% Token） |
+| [grill-me](https://github.com/bradford-marais/grill-me) | 行为规则 | 计划压力测试（每次一问） |
+| [pre-mortem](https://github.com/AndyShaman/premortem) | 行为规则 | 失败优先风险分析（老虎 / 大象） |
 
-行为规则为 Synora 原生指令，编码于 `AGENTS.md` 与代理配置 — 非独立可安装包。
+行为规则编码于 `AGENTS.md` 与代理配置（仅指令）。Synora 改编上游技能供各代理使用 — 见 [特别鸣谢](#特别鸣谢)。
 
 ## 按代理安装
 
@@ -167,7 +169,7 @@ cd synora
 **不克隆仅获取 INSTALL.md**（锁定发布版本）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.0.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.1.3/INSTALL.md -o INSTALL.md
 ```
 
 然后在代理中打开 `INSTALL.md` 并引导。
@@ -178,11 +180,13 @@ Synora 使用与 `.ai-stack/manifest.json` 内**技术栈版本**对齐的**语�
 
 | 仓库标签 | 技术栈版本 | 含义 |
 |----------|------------|------|
-| `v4.0.0` | `4.0` | 当前发布 — 首次公开文档与安装器 |
-| `v4.1.0` | `4.1` | 未来 — 技术栈 manifest 升级，见 [CHANGELOG](CHANGELOG.zh.md) |
+| `v4.1.3` | `4.1` | 当前发布 — MCP 健康检查、skills-check、ponytail、完整工具链接 |
+| `v4.1.2` | `4.1` | ACLI 选择器与栈打磨 |
+| `v4.1.0` | `4.1` | uv CLI 自动安装 |
+| `v4.0.0` | `4.0` | 首次公开文档与安装器 |
 
-- **仓库版本**（`v4.0.0`）— 克隆或 curl 所用；GitHub 打标签。
-- **技术栈版本**（manifest 中 `4.0`）— 会话引导时安装器检查项。
+- **仓库版本**（`v4.1.3`）— 克隆、curl 或 `uvx` 所用。
+- **技术栈版本**（manifest 中 `4.1`）— 会话引导时安装器检查项。
 - **托管块标记**（`AI-STACK v4`）— 配置文件中的幂等更新区域。
 
 发布历史见 [CHANGELOG.zh.md](CHANGELOG.zh.md)。
@@ -265,6 +269,13 @@ Synora 编排了优秀的开源工具，感谢以下项目维护者与社区：
 | headroom | [chopratejas/headroom](https://github.com/chopratejas/headroom) | 上下文压缩 |
 | rtk | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | CLI Token 削减代理 |
 | agent-browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | UI 浏览器自动化 |
+| prompt-master | [nidhinjs/prompt-master](https://github.com/nidhinjs/prompt-master) | 任务模式分类灵感 |
+| ponytail | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | 懒惰高级工程师最小代码（始终开启） |
+| caveman | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | 极简输出 / caveman ultra |
+| grill-me | [bradford-marais/grill-me](https://github.com/bradford-marais/grill-me) | 计划压力测试 |
+| pre-mortem | [AndyShaman/premortem](https://github.com/AndyShaman/premortem) | 失败优先风险分析 |
+
+另见：[mattpocock/skills](https://github.com/mattpocock/skills)（grill-me 技能族）。
 
 若您是上述项目维护者且需调整署名，请提交 issue — 感谢您让 Synora 成为可能。
 

@@ -17,6 +17,36 @@
 قالب بر اساس [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) است
 و این پروژه از [نسخه‌گذاری معنایی](https://semver.org/spec/v2.0.0.html) پیروی می‌کند.
 
+## [منتشرنشده]
+
+## [4.1.3] - 2026-08-24
+
+### افزوده‌شده
+
+- قانون رفتاری همیشه-فعال **ponytail** ([DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail))
+- سلامت MCP: `synora mcp-health`؛ تست دود فاز ۹ bootstrap
+- بررسی مهارت‌ها: `synora skills-check`
+- لینک بالادستی ابزارهای رفتاری: [prompt-master](https://github.com/nidhinjs/prompt-master)، [caveman](https://github.com/JuliusBrussee/caveman)، [grill-me](https://github.com/bradford-marais/grill-me)، [pre-mortem](https://github.com/AndyShaman/premortem)
+
+### تغییر یافته
+
+- پین مستندات و CLI به **`@v4.1.3`**؛ سپاس ویژه همه ابزارهای پشته را فهرست می‌کند
+
+## [4.1.2] - 2026-06-25
+
+### تغییر یافته
+
+- پیشرفت نصب زنده فازهای ۳–۸ bootstrap
+- نمودار خط لوله README: نصب vs زمان اجرا
+
+## [4.1.1] - 2026-06-25
+
+### افزوده‌شده
+
+- انتخابگر تعاملی ACLI با questionary
+- تشخیص چندلایه ACLI روی macOS/Windows/Linux
+- فیلد `selectedAgents` در manifest
+
 ## [4.1.0] - 2026-06-25
 
 ### افزوده‌شده
@@ -32,14 +62,6 @@
 ### تغییر یافته
 
 - نسخه پشته INSTALL.md از 4.0 به 4.1
-
-## [4.1.1] - 2026-06-25
-
-### افزوده‌شده
-
-- انتخابگر تعاملی ACLI با questionary
-- تشخیص چندلایه ACLI روی macOS/Windows/Linux
-- فیلد `selectedAgents` در manifest
 
 ## [4.0.0] - 2026-06-25
 
@@ -58,8 +80,11 @@
 
 - ارجاعات خودی سند نصب از `UNIVERSAL_AI_STACK.md` به `INSTALL.md` به‌روزرسانی شد
 
-[4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0
+[منتشرنشده]: https://github.com/hossein-mohseni/synora/compare/v4.1.3...HEAD
+[4.1.3]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.3
+[4.1.2]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2
 [4.1.1]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.1
+[4.1.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.1.0
 [4.0.0]: https://github.com/hossein-mohseni/synora/releases/tag/v4.0.0
 
 </div>

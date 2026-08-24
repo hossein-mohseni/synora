@@ -9,7 +9,7 @@
 [English](README.md) · [中文](README.zh.md) · [فارسی](README.fa.md) · **العربية**
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.1.2-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2)
+[![Release](https://img.shields.io/badge/release-v4.1.3-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.3)
 [![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
 <br /><br />
@@ -32,14 +32,14 @@ Synora **طبقة تحسين مستقلة عن النموذج وقابلة لل�
 ### التثبيت التلقائي (uv) — موصى به للطرفية
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap
 ```
 
 يكتشف وكيل AI ويثبّت الأدوات ويكتب الإعدادات وينشئ manifest للمكدس 4.1.
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora detect
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora verify
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora detect
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora verify
 ```
 
 يتطلب [uv](https://docs.astral.sh/uv/) وPython 3.10+.
@@ -86,14 +86,15 @@ flowchart TB
   s3 --> s4["4 rtk"]
   s4 --> s5["5 headroom"]
   s5 --> s6["6 prompt-master"]
-  s6 --> s7["7 caveman ultra"]
-  s7 --> exec[EXECUTE]
+  s6 --> s7["7 ponytail"]
+  s7 --> s8["8 caveman ultra"]
+  s8 --> exec[EXECUTE]
   exec -->|واجهة_المتصفح| browser["agent-browser"]
   exec -->|قبل_القرار| grill["grill-me"]
   exec -->|بعد_القرار| premortem["pre-mortem"]
 ```
 
-**ترتيب وقت التشغيل:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → تنفيذ؛ مع agent-browser / grill-me / pre-mortem عند الحاجة.
+**ترتيب وقت التشغيل:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → **ponytail** → caveman ultra → تنفيذ؛ مع agent-browser / grill-me / pre-mortem عند الحاجة.
 
 ## محتويات المكدس
 
@@ -105,12 +106,13 @@ flowchart TB
 | [headroom](https://github.com/chopratejas/headroom) | npm | ضغط السياق (60–95%) |
 | [rtk](https://github.com/rtk-ai/rtk) | CLI | وكيل تقليل الرموز (60–90% توفير) |
 | [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | أتمتة متصفح حقيقي |
-| prompt-master | قاعدة سلوكية | تصنيف المهام قبل التنفيذ (9 أوضاع) |
-| caveman ultra | قاعدة سلوكية | مخرجات minimal (~65% تقليل) |
-| grill-me | قاعدة سلوكية | اختبار ضغط الخطة (سؤال واحد في كل مرة) |
-| pre-mortem | قاعدة سلوكية | تحليل مخاطر بافتراض الفشل |
+| [prompt-master](https://github.com/nidhinjs/prompt-master) | قاعدة سلوكية | تصنيف المهام قبل التنفيذ (9 أوضاع) |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | قاعدة سلوكية | سلم الكود للمطور الكسول (~54% أقل كوداً، دائماً مفعّل) |
+| [caveman ultra](https://github.com/JuliusBrussee/caveman) | قاعدة سلوكية | مخرجات minimal (~65% تقليل) |
+| [grill-me](https://github.com/bradford-marais/grill-me) | قاعدة سلوكية | اختبار ضغط الخطة (سؤال واحد في كل مرة) |
+| [pre-mortem](https://github.com/AndyShaman/premortem) | قاعدة سلوكية | تحليل مخاطر بافتراض الفشل |
 
-القواعد السلوكية تعليمات Synora الأصلية في `AGENTS.md` — ليست حزمًا منفصلة.
+القواعد السلوكية في `AGENTS.md` وإعدادات الوكيل. Synora تكيّف المهارات الأصلية — انظر الشكر أدناه.
 
 ## التثبيت حسب الوكيل
 
@@ -153,18 +155,20 @@ cd synora
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.0.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.1.3/INSTALL.md -o INSTALL.md
 ```
 
 ## الإصدارات والنشر
 
 | وسم المستودع | إصدار المكدس | المعنى |
 |--------------|--------------|--------|
-| `v4.0.0` | `4.0` | الإصدار الحالي — أول نشر عام |
-| `v4.1.0` | `4.1` | مستقبلي — راجع [CHANGELOG](CHANGELOG.ar.md) |
+| `v4.1.3` | `4.1` | الإصدار الحالي — صحة MCP وskills-check وponytail وروابط الأدوات |
+| `v4.1.2` | `4.1` | منتقي ACLI وصقل المكدس |
+| `v4.1.0` | `4.1` | تثبيت CLI تلقائي عبر uv |
+| `v4.0.0` | `4.0` | أول نشر عام للوثائق والمثبت |
 
-- **إصدار المستودع** (`v4.0.0`) — ما تستنسخه أو تنزّله.
-- **إصدار المكدس** (`4.0` في manifest) — ما يتحقق منه المثبّت عند بدء الجلسة.
+- **إصدار المستودع** (`v4.1.3`) — ما تستنسخه أو تنزّله أو `uvx`.
+- **إصدار المكدس** (`4.1` في manifest) — ما يتحقق منه المثبّت عند بدء الجلسة.
 
 السجل: [CHANGELOG.ar.md](CHANGELOG.ar.md).
 
@@ -228,6 +232,13 @@ synora/
 | headroom | [chopratejas/headroom](https://github.com/chopratejas/headroom) | ضغط السياق |
 | rtk | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | وكيل تقليل الرموز |
 | agent-browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | أتمتة المتصفح |
+| prompt-master | [nidhinjs/prompt-master](https://github.com/nidhinjs/prompt-master) | إلهام تصنيف أوضاع المهام |
+| ponytail | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | الحد الأدنى من الكود (دائماً مفعّل) |
+| caveman | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | مخرجات موجزة / caveman ultra |
+| grill-me | [bradford-marais/grill-me](https://github.com/bradford-marais/grill-me) | اختبار ضغط الخطة |
+| pre-mortem | [AndyShaman/premortem](https://github.com/AndyShaman/premortem) | تحليل مخاطر بافتراض الفشل |
+
+أيضاً: [mattpocock/skills](https://github.com/mattpocock/skills).
 
 إذا كنت من maintainers أحد هذه المشاريع وتريد تعديل الإسناد، افتح issue.
 

@@ -9,7 +9,7 @@
 [English](README.md) · [中文](README.zh.md) · **فارسی** · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.1.2-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.2)
+[![Release](https://img.shields.io/badge/release-v4.1.3-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.3)
 [![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
 
 <br /><br />
@@ -32,14 +32,14 @@ Synora یک **لایه بهینه‌سازی مستقل از مدل و توان�
 ### نصب خودکار (uv) — پیشنهادی برای ترمینال
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.2 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap
 ```
 
 عامل AI را تشخیص می‌دهد، ابزارها را نصب می‌کند و manifest پشته ۴.۱ را می‌سازد.
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora detect
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.0 synora verify
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora detect
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora verify
 ```
 
 نیاز: [uv](https://docs.astral.sh/uv/) و Python 3.10+.
@@ -86,14 +86,15 @@ flowchart TB
   s3 --> s4["4 rtk"]
   s4 --> s5["5 headroom"]
   s5 --> s6["6 prompt-master"]
-  s6 --> s7["7 caveman ultra"]
-  s7 --> exec[EXECUTE]
+  s6 --> s7["7 ponytail"]
+  s7 --> s8["8 caveman ultra"]
+  s8 --> exec[EXECUTE]
   exec -->|UI_مرورگر| browser["agent-browser"]
   exec -->|قبل_تصمیم| grill["grill-me"]
   exec -->|بعد_تصمیم| premortem["pre-mortem"]
 ```
 
-**ترتیب زمان اجرا:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → caveman ultra → اجرا؛ در صورت نیاز agent-browser / grill-me / pre-mortem.
+**ترتیب زمان اجرا:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → **ponytail** → caveman ultra → اجرا؛ در صورت نیاز agent-browser / grill-me / pre-mortem.
 
 ## محتوای پشته
 
@@ -105,12 +106,13 @@ flowchart TB
 | [headroom](https://github.com/chopratejas/headroom) | npm | فشرده‌سازی زمینه (۶۰–۹۵٪) |
 | [rtk](https://github.com/rtk-ai/rtk) | CLI | پروکسی کاهش توکن (۶۰–۹۰٪ صرفه‌جویی) |
 | [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | خودکارسازی مرورگر واقعی |
-| prompt-master | قانون رفتاری | طبقه‌بندی وظیفه قبل از اجرا (۹ حالت) |
-| caveman ultra | قانون رفتاری | خروجی حداقلی (~۶۵٪ کاهش توکن) |
-| grill-me | قانون رفتاری | آزمون استرس طرح (یک سؤال در هر بار) |
-| pre-mortem | قانون رفتاری | تحلیل ریسک با فرض شکست |
+| [prompt-master](https://github.com/nidhinjs/prompt-master) | قانون رفتاری | طبقه‌بندی وظیفه قبل از اجرا (۹ حالت) |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | قانون رفتاری | نردبان کد توسعه‌دهنده ارشد تنبل (~۵۴٪ کد کمتر، همیشه فعال) |
+| [caveman ultra](https://github.com/JuliusBrussee/caveman) | قانون رفتاری | خروجی حداقلی (~۶۵٪ کاهش توکن) |
+| [grill-me](https://github.com/bradford-marais/grill-me) | قانون رفتاری | آزمون استرس طرح (یک سؤال در هر بار) |
+| [pre-mortem](https://github.com/AndyShaman/premortem) | قانون رفتاری | تحلیل ریسک با فرض شکست (ببر / فیل) |
 
-قوانین رفتاری دستورالعمل‌های بومی Synora در `AGENTS.md` و پیکربندی عامل هستند — بسته قابل نصب جداگانه نیستند.
+قوانین رفتاری در `AGENTS.md` و پیکربندی عامل هستند. Synora مهارت‌های بالادستی را سازگار می‌کند — [سپاس ویژه](#سپاس-ویژه).
 
 ## نصب بر اساس عامل
 
@@ -161,7 +163,7 @@ cd synora
 **دریافت INSTALL.md بدون کلون:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.0.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.1.3/INSTALL.md -o INSTALL.md
 ```
 
 ## نسخه‌گذاری و انتشار
@@ -170,8 +172,10 @@ Synora از **برچسب‌های Git معنایی** هم‌تراز با **نس
 
 | برچسب مخزن | نسخه پشته | معنی |
 |------------|-----------|------|
-| `v4.0.0` | `4.0` | انتشار فعلی — مستندات و نصب‌کننده عمومی اول |
-| `v4.1.0` | `4.1` | آینده — ارتقای manifest، [CHANGELOG](CHANGELOG.fa.md) را ببینید |
+| `v4.1.3` | `4.1` | انتشار فعلی — MCP health، skills-check، ponytail، لینک همه ابزارها |
+| `v4.1.2` | `4.1` | انتخابگر ACLI و پولیش پشته |
+| `v4.1.0` | `4.1` | نصب خودکار CLI با uv |
+| `v4.0.0` | `4.0` | مستندات و نصب‌کننده عمومی اول |
 
 تاریخچه انتشار: [CHANGELOG.fa.md](CHANGELOG.fa.md).
 
@@ -235,6 +239,13 @@ synora/
 | headroom | [chopratejas/headroom](https://github.com/chopratejas/headroom) | فشرده‌سازی زمینه |
 | rtk | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | پروکسی کاهش توکن |
 | agent-browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | خودکارسازی مرورگر |
+| prompt-master | [nidhinjs/prompt-master](https://github.com/nidhinjs/prompt-master) | الهام طبقه‌بندی حالت وظیفه |
+| ponytail | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | حداقل‌کد ارشد تنبل (همیشه فعال) |
+| caveman | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | خروجی مختصر / caveman ultra |
+| grill-me | [bradford-marais/grill-me](https://github.com/bradford-marais/grill-me) | آزمون استرس طرح |
+| pre-mortem | [AndyShaman/premortem](https://github.com/AndyShaman/premortem) | تحلیل ریسک با فرض شکست |
+
+همچنین: [mattpocock/skills](https://github.com/mattpocock/skills).
 
 اگر نگهدارنده یکی از این پروژه‌ها هستید و می‌خواهید قدردانی اصلاح شود، issue باز کنید.
 

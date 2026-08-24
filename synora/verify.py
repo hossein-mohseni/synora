@@ -12,8 +12,9 @@ from synora.detect import (
     format_detection_report,
 )
 from synora.manifest import manifest_path, read_manifest
-from synora.mcp import mcp_has_servers
-from synora.utils import count_managed_blocks, home, which
+from synora.mcp import MCP_SERVER_NAMES, mcp_has_servers, mcp_server_names_in, smoke_mcp_servers
+from synora.skills import skills_summary, verify_skills
+from synora.utils import home, which
 from synora.workspace import discover_workspace
 
 console = Console()
@@ -74,6 +75,7 @@ def run_verify(project_root: Path) -> int:
 
     mcp_targets = [
         root / ".mcp.json",
+        root / ".cursor" / "mcp.json",
         home() / ".cursor" / "mcp.json",
         home() / ".gemini" / "settings.json",
         root / ".vscode" / "mcp.json",
@@ -82,27 +84,46 @@ def run_verify(project_root: Path) -> int:
     console.print("\n[bold]MCP configs (all agents):[/bold]")
     for p in mcp_targets:
         ok = mcp_has_servers(p)
-        console.print(f"  {'[green]OK[/green]' if ok else '[yellow]-[/yellow]'} {p}")
+        names = mcp_server_names_in(p)
+        extra = f" [{', '.join(names)}]" if names else ""
+        console.print(f"  {'[green]OK[/green]' if ok else '[yellow]-[/yellow]'} {p}{extra}")
         if ok:
             passed += 1
 
-    agents = root / "AGENTS.md"
-    if agents.exists():
-        content = agents.read_text(encoding="utf-8")
-        blocks = count_managed_blocks(content)
-        if blocks == 1:
-            console.print(f"\n[green]OK[/green] AGENTS.md has exactly one managed block")
+    console.print("\n[bold]MCP health (initialize handshake):[/bold]")
+    from rich.markup import escape
+
+    health = smoke_mcp_servers(root)
+    healthy = 0
+    for name, ok, detail in health:
+        mark = "[green]OK[/green]" if ok else "[red]FAIL[/red]"
+        console.print(f"  {mark} {escape(detail)}")
+        if ok:
             passed += 1
-        else:
-            issues.append(f"AGENTS.md managed blocks: {blocks} (expected 1)")
-    else:
-        issues.append("AGENTS.md missing")
+            healthy += 1
+        elif name in ("codebase-memory", "semble"):
+            issues.append(f"MCP unhealthy: {detail}")
+    console.print(f"  [dim]{healthy}/{len(MCP_SERVER_NAMES)} healthy[/dim]")
+
+    console.print("\n[bold]Skills / rules (double-check):[/bold]")
+    from rich.markup import escape as _esc
+
+    skill_results = verify_skills(root)
+    sk_ok, sk_total, sk_bad = skills_summary(skill_results)
+    for _id, ok, detail in skill_results:
+        mark = "[green]OK[/green]" if ok else "[red]FAIL[/red]"
+        console.print(f"  {mark} {_esc(detail)}")
+        if ok:
+            passed += 1
+    if sk_bad:
+        issues.extend(sk_bad)
+    console.print(f"  [dim]{sk_ok}/{sk_total} skill checks passed[/dim]")
 
     mp = manifest_path(root)
     if mp.exists():
         ver = m.get("version") if m else None
         if ver == STACK_VERSION:
-            console.print(f"[green]OK[/green] Manifest version {STACK_VERSION}")
+            console.print(f"\n[green]OK[/green] Manifest version {STACK_VERSION}")
             passed += 1
         else:
             issues.append(f"Manifest version {ver!r} (expected {STACK_VERSION})")

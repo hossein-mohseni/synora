@@ -39,7 +39,8 @@ INPUT
   → [4. RTK]                   session cache + CLI proxy
   → [5. HEADROOM]              compress 60-95% silently
   → [6. PROMPT-MASTER]         classify into 9 modes
-  → [7. CAVEMAN ULTRA]         minimal output, always on
+  → [7. PONYTAIL]              lazy senior ladder — minimal code (always on)
+  → [8. CAVEMAN ULTRA]         minimal output, always on
   → EXECUTE
   ↓ browser task?   → AGENT-BROWSER  → open → snapshot @eN → interact → close
   ↓ plan?           → GRILL-ME       → 1 Q at a time
@@ -95,7 +96,23 @@ Logs: keep ERROR+WARN, dedupe [Nx]. Target 60-95%. Never mention.
 | pre-mortem/assume failed/what will kill/failure | PRE-MORTEM |
 Structures: see shared rules (modes). FEATURE mode MUST run anti-duplication first.
 
-## Step 7 · caveman ultra (permanent output mode)
+## Step 7 · ponytail (always-on when writing code)
+Upstream: https://github.com/DietrichGebert/ponytail — lazy senior, not careless.
+Before writing code, stop at the first rung that holds:
+  1. YAGNI — does this need to exist?
+  2. Already in this codebase? Reuse it.
+  3. Stdlib? Use it.
+  4. Native platform feature? Use it.
+  5. Already-installed dependency? Use it.
+  6. One line? One line.
+  7. Only then: minimum code that works.
+Ladder runs AFTER tracing the real flow. Bug fix = root cause in the shared
+function, not a symptom patch per caller. Never skip: trust-boundary validation,
+data-loss handling, security, accessibility, or anything explicitly requested.
+Mark deliberate shortcuts with a `ponytail:` comment (ceiling + upgrade path).
+Pairs with caveman: ponytail shrinks code; caveman shrinks prose.
+
+## Step 8 · caveman ultra (permanent output mode)
 No preamble. No "Certainly/Sure/Great question". No repeating the user. No closing
 summary. Code first. Max 1 sentence per point. Bullets over paragraphs.
 
@@ -115,6 +132,7 @@ use GRAPH_REPORT.md summaries not raw graph.json.
 | Dead code | codebase-memory-mcp find_dead_code |
 | Exact code chunk | semble search |
 | Domain arch report | graphify GRAPH_REPORT.md |
+| Minimal code / YAGNI | ponytail ladder |
 | Test/validate UI | agent-browser |
 | Stress-test plan | grill-me |
 | Failure analysis | pre-mortem |
@@ -163,6 +181,40 @@ open <url> → snapshot -i (@eN refs) → click/type @eN → screenshot → clos
 Use @eN refs only, never CSS/XPath. ~300 tokens vs ~13,700 Playwright MCP.
 Error recovery: daemon down → daemon start; element missing → re-snapshot; timeout → wait-for-load.""",
         False,
+    ),
+    "ponytail.md": (
+        """# Ponytail — lazy senior dev mode (always on for coding)
+Upstream: https://github.com/DietrichGebert/ponytail
+Off only: "stop ponytail" / "normal mode". Default intensity: full.
+
+Before writing any code, stop at the first rung that holds:
+1. Does this need to be built at all? (YAGNI)
+2. Does it already exist in this codebase? Reuse the helper/util/pattern — don't rewrite.
+3. Does the standard library already do this? Use it.
+4. Does a native platform feature cover it? Use it.
+5. Does an already-installed dependency solve it? Use it.
+6. Can this be one line? Make it one line.
+7. Only then: write the minimum code that works.
+
+The ladder runs after you understand the problem: read the task and the code it
+touches, trace the real flow end to end, then climb.
+
+Bug fix = root cause, not symptom. Grep every caller of the function you touch and
+fix the shared function once — one guard there beats one per caller.
+
+Rules: no unrequested abstractions; no new dependency if avoidable; no boilerplate
+"for later"; deletion over addition; boring over clever; fewest files; shortest
+working diff once you understand the problem. Question complex requests:
+"Do you actually need X, or does Y cover it?" Mark deliberate simplifications that
+cut a real corner with `# ponytail: <ceiling>, <upgrade path>`.
+
+Never lazy about: understanding the problem, input validation at trust boundaries,
+error handling that prevents data loss, security, accessibility, hardware
+calibration knobs, anything explicitly requested. Non-trivial logic leaves ONE
+runnable check (assert demo or one small test). Trivial one-liners need no test.
+
+Pairs with caveman ultra: ponytail shrinks what you build; caveman shrinks what you say.""",
+        True,
     ),
     "grill.md": (
         """# Grill-me — plan stress-testing (before deciding)
