@@ -114,7 +114,7 @@ class PayloadCase(unittest.TestCase):
         eng = (PAYLOAD_ROOT / "rules/synora-engineering.md").read_text(encoding="utf-8")
         for needle in ("Caveman ultra", "Ponytail ultra", "Evidence, not assumptions", "Escalate", "unrelated refactors"):
             self.assertIn(needle, eng)
-        hook = (PAYLOAD_ROOT / "synora/hook.mjs").read_text(encoding="utf-8")
+        hook = (PAYLOAD_ROOT / "synora/hook-main.mjs").read_text(encoding="utf-8")
         self.assertIn("SubagentStart", hook)  # digest reaches built-in Explore/Plan, which skip CLAUDE.md + rules
         for agent in (PAYLOAD_ROOT / "agents").glob("*.md"):
             self.assertIn("Evidence", agent.read_text(encoding="utf-8"), agent.name)
