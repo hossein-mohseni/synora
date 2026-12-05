@@ -2,75 +2,64 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from synora.templates import RULES, agents_block, pointer_block
+from synora.claude import write_claude_payload
+from synora.surfaces import SURFACES
+from synora.templates import RULES, agents_block, claude_pointer_block, pointer_block
 from synora.utils import home, upsert_managed_block
 from synora.workspace import WorkspaceInfo
 
 
-def write_agents_md(project_root: Path, ws: WorkspaceInfo, *, dry_run: bool = False) -> None:
-    path = project_root / "AGENTS.md"
+def write_agent_files(
+    project_root: Path, ws: WorkspaceInfo, agent_ids: list[str], *, dry_run: bool = False
+) -> list[Path]:
+    """Write policy/rules ONLY for the selected agents (see synora.surfaces). Returns paths touched."""
+    touched: list[Path] = []
     block = agents_block(ws.src_roots)
-    if dry_run:
-        return
-    upsert_managed_block(path, block)
+    for aid in agent_ids:
+        s = SURFACES[aid]
+        if s.policy_file:
+            path = project_root / s.policy_file
+            if path not in touched:
+                touched.append(path)
+                if not dry_run:
+                    upsert_managed_block(path, block)
+        if s.rules:
+            touched.extend(_write_rules(project_root, s.rules, dry_run))
+        if s.claude:
+            touched.append(project_root / "CLAUDE.md")
+            if not dry_run:
+                upsert_managed_block(project_root / "CLAUDE.md", claude_pointer_block())
+            touched.extend(Path(p) for p in write_claude_payload(project_root, dry_run=dry_run))
+    return touched
 
 
-def write_pointer_files(project_root: Path, *, dry_run: bool = False) -> None:
-    block = pointer_block()
-    targets = [
-        project_root / "CLAUDE.md",
-        project_root / "GEMINI.md",
-        project_root / ".github" / "copilot-instructions.md",
-        project_root / ".windsurfrules",
-        project_root / ".clinerules",
-    ]
-    if dry_run:
-        return
-    for path in targets:
-        upsert_managed_block(path, block)
-
-
-def write_global_pointers(*, dry_run: bool = False) -> list[Path]:
-    """Optional Phase 11 globals — user-level pointers so flow is on by default."""
-    block = pointer_block()
-    targets = [
-        home() / ".claude" / "CLAUDE.md",
-        home() / ".codex" / "AGENTS.md",
-        home() / ".gemini" / "GEMINI.md",
-    ]
-    written: list[Path] = []
-    if dry_run:
-        return targets
-    for path in targets:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        upsert_managed_block(path, block)
-        written.append(path)
-    return written
-
-
-def write_shared_rules(project_root: Path, *, dry_run: bool = False) -> None:
-    if dry_run:
-        return
-    rules_dir = project_root / ".ai-stack" / "rules"
-    rules_dir.mkdir(parents=True, exist_ok=True)
+def _write_rules(project_root: Path, kind: str, dry_run: bool) -> list[Path]:
+    out: list[Path] = []
     for filename, (body, always) in RULES.items():
-        canonical = rules_dir / filename
-        canonical.write_text(body.strip() + "\n", encoding="utf-8")
-        _fan_out_rule(project_root, filename, body, always)
+        if kind == "cursor":
+            desc = body.strip().splitlines()[0].lstrip("# ").strip()
+            path = project_root / ".cursor" / "rules" / filename.replace(".md", ".mdc")
+            content = f"---\ndescription: {desc}\nalwaysApply: {str(always).lower()}\n---\n{body.strip()}\n"
+        else:  # windsurf
+            path = project_root / ".windsurf" / "rules" / filename
+            content = body.strip() + "\n"
+        out.append(path)
+        if not dry_run:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+    return out
 
 
-def _fan_out_rule(project_root: Path, filename: str, body: str, always_apply: bool) -> None:
-    stem = filename.replace(".md", "")
-    desc = stem.replace("-", " ").title()
-    mdc_body = (
-        f"---\ndescription: {desc}\nalwaysApply: {str(always_apply).lower()}\n---\n"
-        f"{body.strip()}\n"
-    )
-    targets = [
-        (project_root / ".cursor" / "rules" / f"{stem}.mdc", mdc_body),
-        (project_root / ".windsurf" / "rules" / filename, body.strip() + "\n"),
-        (project_root / ".github" / "instructions" / f"{stem}.instructions.md", body.strip() + "\n"),
-    ]
-    for path, content in targets:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
+def write_global_pointers(agent_ids: list[str], *, dry_run: bool = False) -> list[Path]:
+    """Optional --globals: user-level pointer files, selected agents only."""
+    written: list[Path] = []
+    for aid in agent_ids:
+        rel = SURFACES[aid].global_pointer
+        if not rel:
+            continue
+        path = home() / rel
+        written.append(path)
+        if not dry_run:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            upsert_managed_block(path, claude_pointer_block() if aid == "claude-code" else pointer_block())
+    return written

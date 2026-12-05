@@ -4,16 +4,11 @@ from pathlib import Path
 
 from rich.console import Console
 
-from synora.agents import (
-    write_agents_md,
-    write_global_pointers,
-    write_pointer_files,
-    write_shared_rules,
-)
+from synora.agents import write_agent_files, write_global_pointers
 from synora.constants import STACK_VERSION
 from synora.detect import detect_all_aclis, detect_host_with_fallback, format_detection_report
 from synora.manifest import is_installed, write_manifest
-from synora.mcp import register_all_mcp, smoke_mcp_servers
+from synora.mcp import register_mcp, smoke_mcp_servers
 from synora.orchestrator import write_orchestrator
 from synora.picker import pick_agents
 from synora.scaffold import merge_npm_scripts, scaffold
@@ -31,6 +26,21 @@ def _is_home_like(root: Path) -> bool:
         return resolved in {home().resolve(), Path("/root").resolve(), Path("/").resolve()}
     except Exception:
         return False
+
+
+def _report_mcp_health(root: Path) -> None:
+    from rich.markup import escape
+
+    console.print("  [dim]health-checking MCP initialize handshake...[/dim]")
+    health = smoke_mcp_servers(root)
+    mcp_ok = 0
+    for _name, ok, detail in health:
+        console.print(f"    {'[green]OK[/green]' if ok else '[yellow]FAIL[/yellow]'} {escape(detail)}")
+        mcp_ok += ok
+    if mcp_ok < 2:
+        console.print("  [yellow]warning:[/yellow] fewer than 2 MCP servers healthy. Reload the IDE MCP panel after fixing PATH / installs.")
+    else:
+        console.print(f"  [green]{mcp_ok}/{len(health)} MCP servers passed initialize[/green] - reload your agent's MCP panel if tools do not appear")
 
 
 def run_bootstrap(
@@ -98,7 +108,7 @@ def run_bootstrap(
         console.print("\n[yellow]Dry run - no files written.[/yellow]")
         install_tools(ws, dry_run=True, console=console)
         console.print(
-            "\nWould also run: scaffold (2+16) -> MCP (9) -> AGENTS/pointers/rules (10-12)"
+            "\nWould also run: scaffold (2+16) -> MCP + policy/rules for SELECTED agents only (9-12)"
             + (" + globals" if write_globals else "")
             + " -> orchestrator (13-14) -> manifest (18)"
             + ("" if skip_verify else " -> verify (17)")
@@ -112,59 +122,40 @@ def run_bootstrap(
     # Phases 3-8
     tool_versions = install_tools(ws, skip_tools=skip_tools, console=console)
 
-    # Phase 9
-    console.print("\n[bold]Phase 9[/bold] Register + initialize MCP servers...")
-    mcp_paths = register_all_mcp(root)
-    for p in mcp_paths:
-        console.print(f"  merged MCP -> {p}")
-    console.print("  servers: codebase-memory, semble, graphify, headroom")
-    console.print("  [dim]health-checking MCP initialize handshake...[/dim]")
-    from rich.markup import escape
+    # Phases 9-12: agent-specific files, ONLY for the selected agents (synora.surfaces)
+    if selected_agents:
+        console.print(f"\n[bold]Phase 9[/bold] Register MCP servers for: {', '.join(selected_agents)}...")
+        mcp_paths = register_mcp(root, selected_agents)
+        for p in mcp_paths:
+            console.print(f"  merged MCP -> {p}")
+        if mcp_paths:
+            console.print("  servers: codebase-memory, semble, graphify")
+            _report_mcp_health(root)
 
-    health = smoke_mcp_servers(root)
-    mcp_ok = 0
-    for _name, ok, detail in health:
-        mark = "[green]OK[/green]" if ok else "[yellow]FAIL[/yellow]"
-        console.print(f"    {mark} {escape(detail)}")
-        if ok:
-            mcp_ok += 1
-    if mcp_ok < 2:
-        console.print(
-            "  [yellow]warning:[/yellow] fewer than 2 MCP servers healthy. "
-            "Reload IDE MCP panel after fixing PATH / installs."
-        )
+        console.print("\n[bold]Phase 10-12[/bold] Policy + rules for selected agents only...")
+        for p in write_agent_files(root, ws, selected_agents):
+            console.print(f"  wrote {p}")
+
+        from synora.skills import skills_summary, verify_skills
+
+        sk = verify_skills(root, selected_agents)
+        sk_ok, sk_total, sk_bad = skills_summary(sk)
+        from rich.markup import escape as _esc
+
+        for _id, ok, detail in sk:
+            if not ok:
+                console.print(f"    [yellow]FAIL[/yellow] {_esc(detail)}")
+        console.print(f"  [{'yellow' if sk_bad else 'green'}]{sk_ok}/{sk_total} policy checks OK[/]")
+
+        if write_globals:
+            console.print("\n[bold]Phase 11 globals[/bold] User-level pointers (selected agents only)...")
+            for p in write_global_pointers(selected_agents):
+                console.print(f"  upserted -> {p}")
     else:
         console.print(
-            f"  [green]{mcp_ok}/{len(health)} MCP servers passed initialize[/green] — "
-            "reload Cursor/Claude MCP panel if tools do not appear yet"
+            "\n[yellow]No agents selected[/yellow] - skipped MCP/policy/rules (tools only). "
+            "Re-run with [bold]--agents cursor,claude-code,...[/bold] to write agent files."
         )
-
-    # Phases 10-12
-    console.print("\n[bold]Phase 10-12[/bold] AGENTS.md, pointers, shared rules (incl. ponytail)...")
-    write_agents_md(root, ws)
-    write_pointer_files(root)
-    write_shared_rules(root)
-    console.print("  wrote AGENTS.md + project pointers + .ai-stack/rules/* + fan-out")
-    from rich.markup import escape as _esc
-
-    from synora.skills import skills_summary, verify_skills
-
-    console.print("  [dim]double-checking skills / rules...[/dim]")
-    sk = verify_skills(root)
-    sk_ok, sk_total, sk_bad = skills_summary(sk)
-    for _id, ok, detail in sk:
-        if not ok:
-            console.print(f"    [yellow]FAIL[/yellow] {_esc(detail)}")
-    if sk_bad:
-        console.print(f"  [yellow]{sk_ok}/{sk_total} skill checks OK — re-run write if FAIL lines above[/yellow]")
-    else:
-        console.print(f"  [green]{sk_ok}/{sk_total} skill checks OK[/green] (pipeline + rules + pointers)")
-
-    if write_globals:
-        console.print("\n[bold]Phase 11 globals[/bold] User-level pointers (~/.claude, ~/.codex, ~/.gemini)...")
-        for p in write_global_pointers():
-            console.print(f"  upserted -> {p}")
-
     # Phases 13-14
     console.print("\n[bold]Phase 13-14[/bold] Orchestrator + npm scripts...")
     write_orchestrator(root)
@@ -196,8 +187,8 @@ def run_bootstrap(
         console.print(f"Selected ACLIs: {', '.join(selected_agents)}")
     console.print(f"Tools: {tool_versions}")
     console.print(
-        "Pipeline: memory -> graphify -> semble -> rtk -> headroom -> "
-        "prompt-master -> ponytail -> caveman -> execute"
+        "Lifecycle: classify -> investigate -> refine -> preview -> execute -> validate -> pre-mortem "
+        "(context tools on demand)"
     )
     console.print("Run [bold]synora verify[/bold] or [bold]node ai-stack-orchestrator.js status[/bold]")
     return 0 if verify_code == 0 else verify_code

@@ -1,6 +1,6 @@
 [project]
 name = "synora"
-version = "4.1.3"
+version = "4.2.0"
 description = "AI optimization stack for coding agents — uv auto-install CLI"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -23,3 +23,7 @@ packages = ["synora"]
 
 [tool.uv]
 dev-dependencies = []
+
+[tool.ruff.lint]
+# Correctness only (pyflakes + syntax errors); no style churn.
+select = ["E9", "F"]

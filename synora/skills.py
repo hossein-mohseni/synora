@@ -3,18 +3,19 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from synora.constants import MANAGED_END, MANAGED_START
+from synora.claude import check_claude_payload
+from synora.surfaces import SURFACES
 from synora.templates import RULES
 from synora.utils import count_managed_blocks
 
-# Behavioral / pipeline skills that must appear in AGENTS.md (case-insensitive).
+# Behavioral / pipeline skills that must appear in every policy file (case-insensitive).
 PIPELINE_SKILLS: tuple[tuple[str, str], ...] = (
     ("codebase-memory", r"codebase-memory"),
     ("graphify", r"graphify"),
     ("semble", r"semble"),
     ("rtk", r"\brtk\b"),
-    ("headroom", r"headroom"),
-    ("prompt-master", r"prompt-master"),
+    ("agent-browser", r"agent-browser"),
+    ("prompt-master", r"prompt master|prompt-master"),
     ("ponytail", r"ponytail"),
     ("caveman", r"caveman"),
     ("grill-me", r"grill"),
@@ -23,23 +24,16 @@ PIPELINE_SKILLS: tuple[tuple[str, str], ...] = (
 
 # Unique marker substring expected inside each rule body (sanity, not full hash).
 RULE_MARKERS: dict[str, str] = {
+    "prompt-master.md": "received → classified",
+    "engineering.md": "caveman ultra + ponytail ultra",
     "modes.md": "caveman ultra always active",
-    "source.md": "codebase-memory-mcp + semble",
+    "source.md": "on demand",
     "git.md": "find_dead_code",
-    "browser.md": "agent-browser",
+    "browser.md": "never Playwright",
     "ponytail.md": "YAGNI",
-    "grill.md": "ONE question at a time",
-    "premortem.md": "TIGERS",
+    "grill.md": "complex only",
+    "premortem.md": "BLOCK completion",
 }
-
-POINTER_FILES = (
-    "CLAUDE.md",
-    "GEMINI.md",
-    ".github/copilot-instructions.md",
-    ".windsurfrules",
-    ".clinerules",
-)
-
 
 def _read(path: Path) -> str:
     try:
@@ -48,111 +42,61 @@ def _read(path: Path) -> str:
         return ""
 
 
-def check_pipeline_skills(agents_md: Path) -> list[tuple[str, bool, str]]:
-    results: list[tuple[str, bool, str]] = []
-    if not agents_md.exists():
-        return [("AGENTS.md", False, "AGENTS.md missing")]
-    text = _read(agents_md)
+def check_policy_file(root: Path, rel: str) -> list[tuple[str, bool, str]]:
+    """A self-contained policy file (AGENTS.md, GEMINI.md, ...): one managed block naming every skill."""
+    path = root / rel
+    if not path.is_file():
+        return [(f"policy:{rel}", False, f"missing {rel}")]
+    text = _read(path)
     blocks = count_managed_blocks(text)
-    if blocks != 1:
-        results.append(("AGENTS.md managed block", False, f"managed blocks={blocks} (expected 1)"))
-    else:
-        results.append(("AGENTS.md managed block", True, "exactly one managed block"))
+    out = [(f"policy:{rel}", blocks == 1, f"{rel}: exactly one managed block" if blocks == 1 else f"{rel}: managed blocks={blocks} (expected 1)")]
     for name, pattern in PIPELINE_SKILLS:
-        if re.search(pattern, text, re.I):
-            results.append((f"pipeline:{name}", True, f"AGENTS.md mentions {name}"))
-        else:
-            results.append((f"pipeline:{name}", False, f"AGENTS.md missing {name}"))
-    return results
+        ok = bool(re.search(pattern, text, re.I))
+        out.append((f"policy:{rel}:{name}", ok, f"{rel} mentions {name}" if ok else f"{rel} missing {name}"))
+    return out
 
 
-def check_rule_fanout(project_root: Path) -> list[tuple[str, bool, str]]:
-    """Double-check every RULES entry on disk + Cursor/Windsurf/GitHub fan-out."""
-    root = project_root.resolve()
-    results: list[tuple[str, bool, str]] = []
+def check_rules_dir(root: Path, kind: str) -> list[tuple[str, bool, str]]:
+    """Native rules dir for cursor (.mdc, alwaysApply honoured) or windsurf (.md)."""
+    out: list[tuple[str, bool, str]] = []
     for filename, (_body, always) in RULES.items():
         stem = filename.replace(".md", "")
-        marker = RULE_MARKERS.get(filename, stem)
-        canonical = root / ".ai-stack" / "rules" / filename
-        cursor = root / ".cursor" / "rules" / f"{stem}.mdc"
-        windsurf = root / ".windsurf" / "rules" / filename
-        github = root / ".github" / "instructions" / f"{stem}.instructions.md"
-
-        c_text = _read(canonical)
-        if not canonical.is_file() or len(c_text.strip()) < 40:
-            results.append((f"rule:{stem}:canonical", False, f"missing/empty {canonical}"))
-        elif marker.lower() not in c_text.lower():
-            results.append(
-                (f"rule:{stem}:canonical", False, f"{filename} missing expected marker {marker!r}")
-            )
+        marker = RULE_MARKERS.get(filename, stem).lower()
+        rel = f".cursor/rules/{stem}.mdc" if kind == "cursor" else f".windsurf/rules/{filename}"
+        text = _read(root / rel)
+        flag = f"alwaysapply:{str(always).lower()}"
+        if not text.strip():
+            out.append((f"rule:{stem}:{kind}", False, f"missing {rel}"))
+        elif kind == "cursor" and flag not in re.sub(r"\s+", "", text.lower()):
+            out.append((f"rule:{stem}:{kind}", False, f"{rel} wrong alwaysApply (expected {always})"))
+        elif marker not in text.lower():
+            out.append((f"rule:{stem}:{kind}", False, f"{rel} missing marker {marker!r}"))
         else:
-            results.append((f"rule:{stem}:canonical", True, f".ai-stack/rules/{filename}"))
-
-        mdc = _read(cursor)
-        if not cursor.is_file():
-            results.append((f"rule:{stem}:cursor", False, f"missing {cursor}"))
-        else:
-            normalized = re.sub(r"\s+", "", mdc.lower())
-            want = f"alwaysapply:{str(always).lower()}"
-            if want not in normalized:
-                results.append(
-                    (
-                        f"rule:{stem}:cursor",
-                        False,
-                        f"{stem}.mdc wrong alwaysApply (expected {always})",
-                    )
-                )
-            elif marker.lower() not in mdc.lower():
-                results.append(
-                    (f"rule:{stem}:cursor", False, f"{stem}.mdc body missing marker {marker!r}")
-                )
-            else:
-                results.append(
-                    (f"rule:{stem}:cursor", True, f".cursor/rules/{stem}.mdc (alwaysApply={always})")
-                )
-
-        if not windsurf.is_file() or len(_read(windsurf).strip()) < 20:
-            results.append((f"rule:{stem}:windsurf", False, f"missing {windsurf}"))
-        else:
-            results.append((f"rule:{stem}:windsurf", True, f".windsurf/rules/{filename}"))
-
-        if not github.is_file() or len(_read(github).strip()) < 20:
-            results.append((f"rule:{stem}:github", False, f"missing {github}"))
-        else:
-            results.append((f"rule:{stem}:github", True, f".github/instructions/{stem}.instructions.md"))
-
-    return results
+            out.append((f"rule:{stem}:{kind}", True, rel))
+    return out
 
 
-def check_pointer_skills(project_root: Path) -> list[tuple[str, bool, str]]:
-    root = project_root.resolve()
-    results: list[tuple[str, bool, str]] = []
-    for rel in POINTER_FILES:
-        path = root / rel
-        text = _read(path)
-        if not path.exists():
-            results.append((f"pointer:{rel}", False, f"missing {rel}"))
-            continue
-        if MANAGED_START not in text or MANAGED_END not in text:
-            results.append((f"pointer:{rel}", False, f"{rel} missing managed block"))
-        elif count_managed_blocks(text) != 1:
-            results.append(
-                (f"pointer:{rel}", False, f"{rel} managed blocks={count_managed_blocks(text)}")
-            )
-        elif "AGENTS.md" not in text:
-            results.append((f"pointer:{rel}", False, f"{rel} does not point to AGENTS.md"))
-        else:
-            results.append((f"pointer:{rel}", True, f"{rel} -> AGENTS.md"))
-    return results
+def check_claude_pointer(root: Path) -> list[tuple[str, bool, str]]:
+    text = _read(root / "CLAUDE.md")
+    ok = count_managed_blocks(text) == 1 and ".claude/rules" in text
+    return [("pointer:CLAUDE.md", ok, "CLAUDE.md -> .claude/rules" if ok else "CLAUDE.md missing/invalid managed pointer to .claude/rules")]
 
 
-def verify_skills(project_root: Path) -> list[tuple[str, bool, str]]:
-    """Full skills double-check: pipeline + rules fan-out + pointers."""
+def verify_skills(project_root: Path, agent_ids: list[str]) -> list[tuple[str, bool, str]]:
+    """Double-check ONLY the files owned by the selected agents (see synora.surfaces)."""
     root = project_root.resolve()
     out: list[tuple[str, bool, str]] = []
-    out.extend(check_pipeline_skills(root / "AGENTS.md"))
-    out.extend(check_rule_fanout(root))
-    out.extend(check_pointer_skills(root))
+    seen: set[str] = set()
+    for aid in agent_ids:
+        s = SURFACES[aid]
+        if s.policy_file and s.policy_file not in seen:
+            seen.add(s.policy_file)
+            out.extend(check_policy_file(root, s.policy_file))
+        if s.rules:
+            out.extend(check_rules_dir(root, s.rules))
+        if s.claude:
+            out.extend(check_claude_pointer(root))
+            out.extend(check_claude_payload(root))
     return out
 
 

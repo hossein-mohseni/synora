@@ -60,39 +60,6 @@ ACLI_REGISTRY: dict[str, dict] = {
     },
 }
 
-# Per-agent verify targets (project-relative unless global)
-AGENT_VERIFY_PATHS: dict[str, list[tuple[str, Path]]] = {
-    "cursor": [
-        ("MCP (global)", home() / ".cursor" / "mcp.json"),
-        ("rules", Path(".cursor/rules")),
-    ],
-    "claude-code": [
-        ("MCP (project)", Path(".mcp.json")),
-        ("pointer", Path("CLAUDE.md")),
-    ],
-    "codex": [
-        ("MCP (global)", home() / ".codex" / "config.toml"),
-        ("AGENTS.md", Path("AGENTS.md")),
-    ],
-    "gemini": [
-        ("MCP (global)", home() / ".gemini" / "settings.json"),
-        ("pointer", Path("GEMINI.md")),
-    ],
-    "copilot": [
-        ("MCP (project)", Path(".vscode/mcp.json")),
-        ("pointer", Path(".github/copilot-instructions.md")),
-    ],
-    "antigravity": [
-        ("MCP (project)", Path(".ai-stack/mcp.antigravity.json")),
-    ],
-    "windsurf": [
-        ("pointer", Path(".windsurfrules")),
-        ("rules", Path(".windsurf/rules")),
-    ],
-    "cline": [
-        ("pointer", Path(".clinerules")),
-    ],
-}
 
 
 @dataclass

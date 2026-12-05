@@ -4,11 +4,20 @@ from synora.constants import MANAGED_END, MANAGED_START, STACK_VERSION
 
 
 def pointer_block() -> str:
+    """User-level (--globals) note for hosts that read a home-directory instruction file."""
     return f"""{MANAGED_START}
-# AI Stack — Always Active. The full pipeline lives in ./AGENTS.md.
-# Read ./AGENTS.md now and obey it for EVERY request this session. No opt-out.
-# Anti-duplication: search existing code (codebase-memory-mcp + semble) BEFORE
-# implementing; reuse/extend, never create a parallel duplicate.
+# AI Stack — if the project has an AI Stack policy file (AGENTS.md / GEMINI.md), obey it.
+# Anti-duplication: search existing code BEFORE implementing; reuse/extend.
+{MANAGED_END}"""
+
+
+def claude_pointer_block() -> str:
+    # Claude Code auto-loads .claude/rules/synora-*.md and runs the hooks; importing AGENTS.md
+    # as well would load the same policy twice (token waste).
+    return f"""{MANAGED_START}
+# AI Stack — Claude Code
+# Policy: .claude/rules/synora-*.md (auto-loaded) + hooks in .claude/synora/ (enforced).
+# AGENTS.md is for other agent hosts; do not re-read it here.
 {MANAGED_END}"""
 
 
@@ -19,123 +28,63 @@ def agents_block(src_roots: list[str]) -> str:
     )
     roots_map = "\n".join(f"- `{r}` → graphify-out/{_domain(r)}/" for r in src_roots)
     return f"""{MANAGED_START}
-# AI Stack Pipeline — Always Active (model-agnostic)
+# AI Stack Policy — Always Active (model-agnostic, v{STACK_VERSION})
 
-This file is the single source of truth for ALL AI coding agents in this repo
-(Claude Code, Cursor, Codex/ChatGPT, GitHub Copilot, Antigravity, Gemini, etc.).
-Every agent, every session runs this pipeline. No opt-out.
+Policy for AI coding agents that have no native hook system. (Claude Code gets the same policy
+as enforced hooks in `.claude/` instead.) No opt-out.
 
-## SESSION BOOTSTRAP (run first, every session)
-1. If .ai-stack/manifest.json shows version {STACK_VERSION} → activate flow, do not reinstall.
-2. Otherwise run the setup doc (INSTALL.md) or `synora bootstrap` once, then activate.
-3. Activate = obey the pipeline below for every request. Never skip it.
+## SESSION BOOTSTRAP
+1. If .ai-stack/manifest.json shows version {STACK_VERSION} → do not reinstall.
+2. Otherwise run `synora bootstrap` (or INSTALL.md) once.
 
-## Pipeline Order
-```
-INPUT
-  → [1. CODEBASE-MEMORY-MCP]  persistent graph, 14 MCP tools, 120x fewer tokens
-  → [2. GRAPHIFY]              per-domain static graphs + GRAPH_REPORT.md
-  → [3. SEMBLE]                semantic chunk search, 98% fewer tokens
-  → [4. RTK]                   session cache + CLI proxy
-  → [5. HEADROOM]              compress 60-95% silently
-  → [6. PROMPT-MASTER]         classify into 9 modes
-  → [7. PONYTAIL]              lazy senior ladder — minimal code (always on)
-  → [8. CAVEMAN ULTRA]         minimal output, always on
-  → EXECUTE
-  ↓ browser task?   → AGENT-BROWSER  → open → snapshot @eN → interact → close
-  ↓ plan?           → GRILL-ME       → 1 Q at a time
-  ↓ assume failure? → PRE-MORTEM     → tigers + elephants
-```
+## Lifecycle — every new task (Prompt Master)
+`received → classified → investigating → refined → previewed → executing → validating → completed`
+1. Classify: category, complexity, scope, risk, expertise, repo areas, expected output.
+2. Investigate only what the task needs (no full-repo sweeps for simple tasks).
+3. Refine into an execution prompt: intent, functional + technical requirements, scope /
+   out-of-scope, constraints, dependencies, assumptions, risks, acceptance criteria,
+   Definition of Done, verification steps. Never invent requirements silently.
+4. Preview to the user: interpretation, refined prompt, findings, plan, acceptance criteria,
+   assumptions / open questions.
+5. Gate: clear task → continue automatically. Material ambiguity → ask. Destructive,
+   irreversible or high-impact action → pause for explicit approval.
+6. Validate with evidence (tests, lint, types, build; UI via agent-browser).
+7. Final pre-mortem on the real result. Critical/High findings BLOCK completion.
+Grill-me: ONLY for complex tasks or material ambiguity. Never for simple, clear tasks.
 
 ## ANTI-DUPLICATION (critical)
-- Before implementing anything, SEARCH the codebase for an existing implementation:
-  codebase-memory-mcp search_graph(name_pattern) + semble search "<concept>".
-- If a function/module/endpoint already exists → REUSE or EXTEND it. Do NOT create
-  a parallel duplicate. Report the existing symbol and its location first.
-- Before adding a file, check whether an equivalent already exists.
-- Before adding config/scripts/deps, check they are not already present.
-- Use find_dead_code to avoid resurrecting removed code.
+- Before implementing, search for an existing implementation; REUSE or EXTEND it.
+- Before adding a file, config, script or dependency, check it is not already present.
 
-## Step 1 · codebase-memory-mcp (primary code intelligence)
-Prefer graph tools over grep/glob/full-file reads for structural questions.
-  "what calls X?"          → trace_call_path("X", "inbound")
-  "what does X depend on?" → trace_call_path("X", "outbound")
-  "architecture overview"  → get_architecture()
-  "find symbol"            → search_graph(name_pattern)
-  "dead code?"             → find_dead_code()
-  "get source"            → get_code_snippet(symbol_id)
-Graph persists (SQLite), rebuilds incrementally. Stale → "Index this project".
-
-## Step 2 · graphify (domain architecture reports)
-{roots_table}
-Rebuild: node ai-stack-orchestrator.js rebuild (AST, no key needed).
-
-## Step 3 · semble (semantic chunk search)
-After structural context, fetch the exact chunk (not the whole file):
-  semble search "<query>" .   (or the semble MCP tool)
-NEVER grep/find/rg/full-file reads for code discovery.
-
-## Step 4 · rtk (session cache + CLI proxy)
-Cache results in .ai-cache/. Same query again → return cached. Proxy dev commands.
-
-## Step 5 · headroom (compress input)
-Strip silently: comments, blank lines, debug prints, dup imports, boilerplate.
-Logs: keep ERROR+WARN, dedupe [Nx]. Target 60-95%. Never mention.
-
-## Step 6 · prompt-master (classify before executing)
-| Keywords | Mode |
+## Context tools — on demand, never an always-on pipeline
+| Need | Tool |
 |---|---|
-| fix/error/bug/crash/exception/traceback | DEBUG |
-| clean/refactor/improve/simplify | REFACTOR |
-| add/build/implement/create/new | FEATURE |
-| review/check/audit/assess | REVIEW |
-| explain/document/what does/how | DOCS |
-| commit/PR/diff/changelog | COMMIT |
-| test/validate/screenshot/browser/E2E/click | BROWSER |
-| grill/stress-test/challenge/poke holes/vet | GRILL |
-| pre-mortem/assume failed/what will kill/failure | PRE-MORTEM |
-Structures: see shared rules (modes). FEATURE mode MUST run anti-duplication first.
+| Known file / small file | direct read / rg |
+| Callers, deps, dead code, architecture of an indexed repo | codebase-memory-mcp |
+| Concept search, unknown location | semble search (read only the returned range) |
+| Cross-module structure | graphify GRAPH_REPORT.md (not raw graph.json) |
+| Noisy shell output | rtk |
+Trivial task → no retrieval tools. Never retrieve the same thing twice.
+{roots_table}
+Rebuild graphs only when needed: node ai-stack-orchestrator.js rebuild
 
-## Step 7 · ponytail (always-on when writing code)
-Upstream: https://github.com/DietrichGebert/ponytail — lazy senior, not careless.
-Before writing code, stop at the first rung that holds:
-  1. YAGNI — does this need to exist?
-  2. Already in this codebase? Reuse it.
-  3. Stdlib? Use it.
-  4. Native platform feature? Use it.
-  5. Already-installed dependency? Use it.
-  6. One line? One line.
-  7. Only then: minimum code that works.
-Ladder runs AFTER tracing the real flow. Bug fix = root cause in the shared
-function, not a symptom patch per caller. Never skip: trust-boundary validation,
-data-loss handling, security, accessibility, or anything explicitly requested.
-Mark deliberate shortcuts with a `ponytail:` comment (ceiling + upgrade path).
-Pairs with caveman: ponytail shrinks code; caveman shrinks prose.
+## UI / browser testing — Vercel agent-browser (mandatory)
+https://github.com/vercel-labs/agent-browser — `open → snapshot -i → @eN → screenshot → close`.
+Never Playwright/Puppeteer/Cypress/Selenium as default or replacement; no silent fallback.
+Cannot test it? Report the limit and write a Manual Test doc (status PENDING ≠ passed).
 
-## Step 8 · caveman ultra (permanent output mode)
-No preamble. No "Certainly/Sure/Great question". No repeating the user. No closing
-summary. Code first. Max 1 sentence per point. Bullets over paragraphs.
+## Standards for ALL agents (orchestrator, workers, reviewers, testers)
+- Follow existing architecture; no unnecessary deps; no unrelated refactors; no silent API changes.
+- Add/update tests; verify before reporting; evidence, not assumptions.
+- Never claim a test passed unless it was actually executed and passed.
+- Escalate architectural uncertainty. Respect security boundaries; never touch prod/user data.
+- Caveman ultra (terse output) + ponytail ultra (YAGNI, reuse, root cause, minimal code).
 
 ## Workspace Map (auto-discovered)
 {roots_map}
 
 ## Token Guard
-Context > 50k: drop docs context, keep codebase-memory-mcp + semble chunks,
-use GRAPH_REPORT.md summaries not raw graph.json.
-
-## Tool Routing Summary
-| Question | Tool |
-|---|---|
-| What calls X? / depends on? | codebase-memory-mcp trace_call_path |
-| Architecture overview | codebase-memory-mcp get_architecture |
-| Find symbol | codebase-memory-mcp search_graph |
-| Dead code | codebase-memory-mcp find_dead_code |
-| Exact code chunk | semble search |
-| Domain arch report | graphify GRAPH_REPORT.md |
-| Minimal code / YAGNI | ponytail ladder |
-| Test/validate UI | agent-browser |
-| Stress-test plan | grill-me |
-| Failure analysis | pre-mortem |
+Context > 50k: keep only the needed chunks; use GRAPH_REPORT.md summaries, not raw graphs.
 {MANAGED_END}"""
 
 
@@ -146,6 +95,27 @@ def _domain(src_root: str) -> str:
 
 
 RULES: dict[str, tuple[str, bool]] = {
+    "prompt-master.md": (
+        """# Prompt Master — mandatory preprocessing of every new task
+Lifecycle: received → classified → investigating → refined → previewed → executing → validating → completed.
+Classify (category, complexity, scope, risk, expertise, repo areas, output). Investigate only as needed.
+Refine: intent, requirements, scope/out-of-scope, constraints, dependencies, assumptions, risks,
+acceptance criteria, Definition of Done, verification. Preview to the user BEFORE editing:
+interpretation, refined prompt, findings, plan, acceptance criteria, assumptions/open questions.
+Clear task → continue automatically. Material ambiguity → ask. Destructive/irreversible → explicit approval.
+Never silently resolve material ambiguity. Claude Code enforces this with hooks; here it is a rule.""",
+        True,
+    ),
+    "engineering.md": (
+        """# Engineering standards — all agents; caveman ultra + ponytail ultra
+Follow existing architecture; no unnecessary deps; no unrelated refactors; no silent API/contract change.
+Add/update tests; verify before reporting; evidence, not assumptions; never claim a test passed unless executed and passed.
+Security boundaries respected; no secrets committed; no prod/staging/user-data changes without authorization.
+Escalate architectural uncertainty instead of gambling.
+Caveman ultra: terse fragments, no preamble/recap, exact code/commands/errors.
+Ponytail ultra: YAGNI, reuse, stdlib, root cause, minimal code, one runnable check for non-trivial logic.""",
+        True,
+    ),
     "modes.md": (
         """# Response Structures Per Mode — caveman ultra always active
 DEBUG: <root> cause </root> <fix> changed lines only </fix> <why> 1 sentence </why>
@@ -159,33 +129,35 @@ GENERAL: direct answer, max 3 sentences or 1 code block.""",
         True,
     ),
     "source.md": (
-        """# Source retrieval — codebase-memory-mcp + semble
-Before reading any file: 1) codebase-memory-mcp (search_graph/trace_call_path/
-get_code_snippet) 2) semble search (read only returned line range) 3) graphify
-GRAPH_REPORT.md for architecture. Never load a file >200 lines in full.
-ANTI-DUPLICATION: always search for an existing implementation before writing new code.
-After edits: codebase-memory-mcp auto-syncs; rebuild graphify on major changes.""",
+        """# Source retrieval — on demand (codebase-memory-mcp / semble / graphify / rtk)
+Cheapest tool that answers: direct read/rg for known spots; codebase-memory-mcp for structure and call graphs;
+semble for concept search (read only the returned range); graphify GRAPH_REPORT.md for architecture; rtk for noisy output.
+Trivial tasks: no retrieval tools. No duplicate retrieval. Never load a file >200 lines in full.
+ANTI-DUPLICATION: always search for an existing implementation before writing new code.""",
         True,
     ),
     "git.md": (
         """# Git / review / debug / visual regression
-DEBUG: graph + semble → dedupe logs → <root>/<fix>/<why>.
+DEBUG: targeted search → dedupe logs → <root>/<fix>/<why>.
 REVIEW: find_dead_code + impact via call graph → SECURITY/PERF/BUGS/STYLE.
 COMMIT: compress diff → infer type → message ONLY → split unrelated into N commits.
-UI BUG: semble find component → agent-browser open/snapshot -i/screenshot/fix/recheck/close.""",
+UI BUG: find component → agent-browser open/snapshot -i/screenshot/fix/recheck/close.
+Remote ops (push, merge, settings) only with explicit authorization and the correct GitHub account.""",
         True,
     ),
     "browser.md": (
-        """# Browser automation — agent-browser (never Playwright/Puppeteer)
-open <url> → snapshot -i (@eN refs) → click/type @eN → screenshot → close. Always close.
-Use @eN refs only, never CSS/XPath. ~300 tokens vs ~13,700 Playwright MCP.
-Error recovery: daemon down → daemon start; element missing → re-snapshot; timeout → wait-for-load.""",
+        """# Browser automation — Vercel agent-browser is mandatory (never Playwright/Puppeteer/Cypress/Selenium)
+open <url> → snapshot -i (@eN refs) → click/fill @eN → screenshot → close. Always close. Use @eN refs, not CSS/XPath.
+`agent-browser skills get core` prints the version-matched command reference.
+No silent fallback: if agent-browser cannot do a check, report it and write a Manual Test doc (PENDING ≠ passed).
+No UI pass without executed commands and a screenshot. Unit tests keep the project's own framework.
+Error recovery: daemon stuck → close --all; element missing → re-snapshot; timeout → wait --load networkidle.""",
         False,
     ),
     "ponytail.md": (
-        """# Ponytail — lazy senior dev mode (always on for coding)
+        """# Ponytail ULTRA — lazy senior dev mode (always on for coding)
 Upstream: https://github.com/DietrichGebert/ponytail
-Off only: "stop ponytail" / "normal mode". Default intensity: full.
+Off only: "stop ponytail" / "normal mode". Intensity: ultra (deletion before addition).
 
 Before writing any code, stop at the first rung that holds:
 1. Does this need to be built at all? (YAGNI)
@@ -217,19 +189,18 @@ Pairs with caveman ultra: ponytail shrinks what you build; caveman shrinks what 
         True,
     ),
     "grill.md": (
-        """# Grill-me — plan stress-testing (before deciding)
-Activate: grill me / stress-test / challenge / poke holes / vet / what am I missing.
-ONE question at a time. Provide your recommended answer + why (1 sentence). Use
-codebase context to answer instead of asking when possible. Summarize decisions after.""",
+        """# Grill-me — complexity-based clarification (policy: complex only)
+Use ONLY for complex tasks or when material ambiguity could change architecture, implementation or acceptance criteria.
+Never for simple, clear tasks. Answer from the repo/docs/earlier decisions instead of asking; never re-ask.
+Ask targeted questions in one batch, each with your recommended answer + why (1 sentence). Summarize decisions after.""",
         False,
     ),
     "premortem.md": (
-        """# Pre-mortem — failure-first risk (after deciding)
-Activate: pre-mortem / assume failed / what will kill this / risk analysis.
-Scene: "It is [date]. [Plan] failed. Why?" Generate 10+ scenarios across TECHNICAL/
-EXECUTION/PRODUCT/EXTERNAL/OPERATIONAL/ADOPTION. Triage TIGERS (likely+high impact →
-mitigate now) vs ELEPHANTS (rare+catastrophic → accept/monitor/tripwire). Output
-mitigations with owner + how-validated. NEXT: top 1-2 actions.""",
+        """# Pre-mortem — FINAL risk assessment (end of task, after Definition of Done + verification)
+Assess the ACTUAL implementation and evidence: regression, architecture consistency, security, data integrity,
+performance, edge cases, missing tests, incomplete integrations, deployment risk, cross-module effects.
+Severity: Critical/High = BLOCK completion; Medium = record + report; Informational = report only.
+Fix safely in scope, or stop and ask the user. Never hide, downgrade or ignore a finding to look done.""",
         False,
     ),
 }

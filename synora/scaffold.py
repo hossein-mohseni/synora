@@ -13,11 +13,7 @@ def scaffold(project_root: Path, *, dry_run: bool = False) -> None:
         ".ai-cache/graph",
         "screenshots",
         "graphify-out",
-        ".cursor/rules",
-        ".windsurf/rules",
-        ".github",
-        ".github/instructions",
-    ]
+    ]  # agent-specific dirs are created by synora.agents, only for selected agents
     if dry_run:
         return
     for d in dirs:
