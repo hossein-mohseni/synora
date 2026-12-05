@@ -1,0 +1,4 @@
+{
+  "approvers": ["hossein-mohseni"],
+  "requiredChecks": ["test (3.10)", "test (3.12)", "ui", "pre-commit"]
+}
