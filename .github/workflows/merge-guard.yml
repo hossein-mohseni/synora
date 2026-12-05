@@ -1,0 +1,33 @@
+name: merge-guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  merge-guard:
+    name: merge-guard
+    runs-on: ubuntu-latest
+    steps:
+      # Guard CODE comes from the base branch so a PR cannot weaken its own gate;
+      # guard DATA (.synora/**) comes from the PR head.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - uses: actions/checkout@v4
+        with:
+          path: head
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run guard
+        run: |
+          guard=base/synora/payload/claude/synora/guard.mjs
+          # ponytail: first PR that introduces the guard has no base copy, so it falls back to the
+          # head copy; upgrade path = CODEOWNERS review on this file (see .github/CODEOWNERS).
+          [ -f "$guard" ] || { echo "::notice::guard not on base branch yet; using PR head copy"; guard=head/synora/payload/claude/synora/guard.mjs; }
+          node "$guard" head

@@ -8,10 +8,14 @@ from pathlib import Path
 from typing import Any
 
 from synora.constants import MANAGED_END, MANAGED_START
-from synora.utils import augmented_path, home, which
+from synora.surfaces import mcp_targets
+from synora.utils import augmented_path, which
 
 # Core MCP servers Synora registers for every agent host.
-MCP_SERVER_NAMES = ("codebase-memory", "semble", "graphify", "headroom")
+MCP_SERVER_NAMES = ("codebase-memory", "semble", "graphify")
+# Servers Synora used to register. Pruned from configs it manages, but only when the entry is
+# recognisably Synora's (command/args mention the tool), so user-defined servers are never removed.
+RETIRED_MCP_SERVERS = ("headroom",)
 
 
 def _abs_cmd(name: str) -> str | None:
@@ -81,18 +85,12 @@ def build_mcp_servers(project_root: Path, *, use_servers_schema: bool = False) -
             "args": ["-y", "graphify-mcp-tools", "mcp", "--graph", str(root / "graphify-out")],
         }
 
-    # headroom — headroom mcp serve (no proxy required for compress/retrieve/stats)
-    headroom = _abs_cmd("headroom")
-    if headroom:
-        servers["headroom"] = {**stdio, "command": headroom, "args": ["mcp", "serve"]}
-    elif which("uvx"):
-        servers["headroom"] = {
-            **stdio,
-            "command": _abs_cmd("uvx") or "uvx",
-            "args": ["--from", "headroom-ai[mcp]", "headroom", "mcp", "serve"],
-        }
-
     return servers
+
+
+def _is_retired_entry(name: str, cfg: object) -> bool:
+    blob = json.dumps(cfg).lower() if isinstance(cfg, dict) else ""
+    return name in RETIRED_MCP_SERVERS and name in blob
 
 
 def merge_mcp_json(path: Path, project_root: Path, key: str = "mcpServers") -> None:
@@ -104,6 +102,8 @@ def merge_mcp_json(path: Path, project_root: Path, key: str = "mcpServers") -> N
     except (FileNotFoundError, json.JSONDecodeError):
         data = {}
     bucket = data.setdefault(key, {})
+    for name in [n for n, c in bucket.items() if _is_retired_entry(n, c)]:
+        del bucket[name]
     for name, cfg in servers.items():
         bucket[name] = cfg
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
@@ -136,35 +136,24 @@ def merge_codex_toml(path: Path, project_root: Path) -> None:
     path.write_text(content, encoding="utf-8")
 
 
-def register_all_mcp(project_root: Path, *, dry_run: bool = False) -> list[str]:
+def register_mcp(project_root: Path, agent_ids: list[str], *, dry_run: bool = False) -> list[str]:
+    """Register Synora MCP servers ONLY in the selected agents' own MCP configs."""
     root = project_root.resolve()
-    targets: list[tuple[Path, str]] = [
-        (root / ".mcp.json", "mcpServers"),  # Claude Code (project)
-        (root / ".cursor" / "mcp.json", "mcpServers"),  # Cursor (project — preferred)
-        (home() / ".cursor" / "mcp.json", "mcpServers"),  # Cursor (global)
-        (home() / ".gemini" / "settings.json", "mcpServers"),
-        (root / ".vscode" / "mcp.json", "servers"),
-        (root / ".ai-stack" / "mcp.antigravity.json", "mcpServers"),
-    ]
     written: list[str] = []
-    for path, key in targets:
-        if dry_run:
-            written.append(str(path))
-            continue
-        merge_mcp_json(path, root, key)
+    for path, key in mcp_targets(root, agent_ids):
+        if not dry_run:
+            if key == "toml":
+                merge_codex_toml(path, root)
+            else:
+                merge_mcp_json(path, root, key)
         written.append(str(path))
-    codex = home() / ".codex" / "config.toml"
-    if not dry_run:
-        merge_codex_toml(codex, root)
-    written.append(str(codex))
     return written
-
 
 def mcp_has_servers(path: Path) -> bool:
     """Config presence check — keys for core Synora MCP servers."""
     if not path.exists():
         return False
-    required = {"codebase-memory", "semble"}  # hard cores; graphify/headroom soft
+    required = {"codebase-memory", "semble"}  # hard cores; graphify soft
     if path.suffix == ".toml":
         text = path.read_text(encoding="utf-8")
         return all(name in text for name in required)
@@ -224,7 +213,7 @@ def smoke_one_mcp(
         "params": {
             "protocolVersion": "2024-11-05",
             "capabilities": {},
-            "clientInfo": {"name": "synora-bootstrap", "version": "4.1"},
+            "clientInfo": {"name": "synora-bootstrap", "version": "4.2"},
         },
     }
     # NDJSON initialize (many Python MCP servers); Content-Length as secondary
@@ -310,7 +299,6 @@ def smoke_mcp_servers(
         if not cfg:
             hint = {
                 "graphify": "not registered (need graphify-out/**/graph.json — run Phase 4)",
-                "headroom": "not registered (install headroom-ai[mcp])",
                 "codebase-memory": "not registered (install codebase-memory-mcp)",
                 "semble": "not registered (need uvx + semble[mcp])",
             }.get(name, "not registered (install/build first)")

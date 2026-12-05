@@ -19,6 +19,29 @@
 
 ## [غير منشور]
 
+## [4.2.0] - 2026-12-05
+
+### أُضيف
+
+- `synora upgrade` (`--check` و`--install-missing` و`--skip-configs`): يكتشف الأدوات المثبّتة ويقارنها بالمصدر الأصلي (PyPI / npm / GitHub) ويرقّيها أو يصلحها (بما في ذلك بيئات `uv tool` التالفة) ويعيد مزامنة الإعدادات للوكلاء المختارين فقط
+- أسطح تثبيت لكل وكيل (`synora/surfaces.py`): كل وكيل يحصل على سياسته/قواعده وإعداد MCP الخاص به فقط
+- دورة Prompt Master (received → … → completed) مع مصنِّف ومعاينة وبوابة تنفيذ
+- حمولة Claude Code في `.claude/` (`synora claude-init`): hooks لـ 7 أحداث و6 وكلاء فرعيين بنماذج صريحة وقواعد ومهارات وبوابات جودة قائمة على الأدلة وpre-mortem نهائي ومستندات اختبار يدوي وحارس حساب GitHub
+- بوابة واجهة عبر agent-browser (`tests/ui/ui_check.py`)؛ بلا Playwright وبلا بديل صامت
+
+### تغيّر
+
+- `synora bootstrap` يكتب إعدادات MCP والسياسة والقواعد للوكلاء المختارين فقط؛ `--agents` يقبل أي معرّف مدعوم؛ بلا اختيار تُثبَّت الأدوات فقط
+- `synora verify` و`synora skills-check` يفحصان الوكلاء المختارين فقط
+- Gemini وCopilot وCline يحصلون على ملف سياسة مستقل؛ وCursor وWindsurf يستخدمان مجلد القواعد الأصلي
+- أدوات السياق (codebase-memory وgraphify وsemble وrtk) تُستخدم عند الحاجة لا كخط أنابيب دائم
+- المكدس 4.2؛ تثبيت CLI والوثائق على `@v4.2.0`
+
+### أُزيل
+
+- headroom: المثبّت وإدخال خادم MCP (يُنظَّف من الإعدادات المُدارة) والـ hooks والوثائق
+- الكتابة للوكلاء غير المختارين: `AGENTS.md` و`CLAUDE.md` و`GEMINI.md` و`.windsurfrules` و`.clinerules` و`.ai-stack/rules` و`.github/instructions` و`~/.cursor/mcp.json` العام
+
 ## [4.1.3] - 2026-08-24
 
 ### أُضيف

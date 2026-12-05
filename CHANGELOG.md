@@ -17,6 +17,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-05
+
+### Added
+
+- `synora upgrade` (`--check`, `--install-missing`, `--skip-configs`): detects installed tools, compares them with upstream (PyPI / npm / GitHub), upgrades or repairs them (including broken `uv tool` environments) and re-syncs config for the selected agents only
+- Per-agent install surfaces (`synora/surfaces.py`): each agent receives only its own policy/rules and MCP config
+- Prompt Master lifecycle (received → classified → investigating → refined → previewed → executing → validating → completed) with classifier, preview and execution gate
+- Claude Code payload in `.claude/` (`synora claude-init`): 7 hook events, 6 subagents with explicit models, rules, skills, evidence-based quality gates, final pre-mortem, manual-test documents, GitHub account guard
+- agent-browser UI gate (`tests/ui/ui_check.py`); no Playwright, no silent fallback
+
+### Changed
+
+- `synora bootstrap` writes MCP configs, policy and rules only for the selected agents; `--agents` accepts any supported id; no selection means tools only
+- `synora verify` and `synora skills-check` check the selected agents only
+- Gemini, Copilot and Cline get a self-contained policy file; Cursor and Windsurf use their native rules directories
+- Context tools (codebase-memory, graphify, semble, rtk) are used on demand instead of an always-on pipeline
+- Stack 4.2; CLI and docs pin `@v4.2.0`
+
+### Removed
+
+- headroom: installer, MCP server entry (pruned from managed configs), hooks and docs
+- Writes for unselected agents: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.windsurfrules`, `.clinerules`, `.ai-stack/rules`, `.github/instructions`, global `~/.cursor/mcp.json`
+
 ## [4.1.3] - 2026-08-24
 
 ### Added

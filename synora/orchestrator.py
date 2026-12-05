@@ -19,10 +19,9 @@ function status(){
   chk('semble','which semble 2>/dev/null||echo missing');
   chk('agent-browser','agent-browser --version 2>/dev/null||npx agent-browser --version 2>/dev/null||echo missing');
   chk('rtk','rtk --version 2>/dev/null||echo missing');
-  console.log('\nMCP configs present:');
-  [['claude','./.mcp.json'],['cursor',path.join(os.homedir(),'.cursor/mcp.json')],['gemini',path.join(os.homedir(),'.gemini/settings.json')],['vscode/copilot','./.vscode/mcp.json'],['codex',path.join(os.homedir(),'.codex/config.toml')]].forEach(([n,p])=>console.log(`  ${n.padEnd(16)}: ${fs.existsSync(p)?'✓':'—'} ${p}`));
-  console.log('\nInstruction files:');
-  ['AGENTS.md','CLAUDE.md','GEMINI.md','.github/copilot-instructions.md','.windsurfrules','.clinerules'].forEach(f=>console.log(`  ${f.padEnd(34)}: ${fs.existsSync(path.join(ROOT,f))?'✓':'—'}`));
+  const present=(label,list)=>{console.log('\nPLACEHOLDER'.replace('PLACEHOLDER',label));const hit=list.filter(([n,p])=>fs.existsSync(p));hit.forEach(([n,p])=>console.log(`  ${n.padEnd(16)}: ✓ ${p}`));if(!hit.length)console.log('  (none installed)');};
+  present('MCP configs present:',[['claude','./.mcp.json'],['cursor','./.cursor/mcp.json'],['gemini','./.gemini/settings.json'],['vscode/copilot','./.vscode/mcp.json'],['antigravity','./.ai-stack/mcp.antigravity.json'],['codex',path.join(os.homedir(),'.codex/config.toml')],['windsurf',path.join(os.homedir(),'.codeium/windsurf/mcp_config.json')]]);
+  present('Instruction files present:',['AGENTS.md','CLAUDE.md','GEMINI.md','.github/copilot-instructions.md','.clinerules','.cursor/rules','.windsurf/rules','.claude'].map(f=>[f,path.join(ROOT,f)]));
   console.log('\nDomain graphs:');
   const ds=domains(); if(!ds.length)console.log('  (none — run rebuild)');
   ds.forEach(d=>{const g=path.join(GOUT,d,'graph.json');console.log(`  ${d.padEnd(16)}: ${fs.existsSync(g)?'✓ '+(fs.statSync(g).size/1048576).toFixed(1)+'MB':'✗ rebuild '+d}`);});

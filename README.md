@@ -7,8 +7,8 @@
 **English** · [中文](README.zh.md) · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.1.3-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.3)
-[![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
+[![Release](https://img.shields.io/badge/release-v4.2.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.0)
+[![Stack](https://img.shields.io/badge/stack-4.2-orange.svg)](INSTALL.md)
 
 <br /><br />
 
@@ -22,264 +22,256 @@
 </div>
 
 ## What is Synora?
-Synora is a **model-agnostic, idempotent optimization layer** for AI coding agents. Drop [INSTALL.md](INSTALL.md) into any project, tell your agent to follow it, and Synora bootstraps a full pipeline: persistent code memory, semantic search, knowledge graphs, context compression, token reduction, and behavioral rules — configured once for **every** supported agent via a single `AGENTS.md` source of truth.
+
+Synora is a command-line installer that sets up your AI coding agents (Cursor, Claude Code, Codex, Gemini CLI, Copilot, Antigravity, Windsurf, Cline) with a shared toolkit and a shared way of working.
+
+- **Tools** that give an agent cheap, accurate context: a code knowledge graph, semantic search, shorter command output, and a real browser for UI checks.
+- **Rules** that tell the agent how to work: understand the request first, show a plan, reuse existing code, write minimal code, keep answers short, verify before declaring done.
+- **Hooks** (Claude Code) that enforce those rules instead of just asking for them.
+
+One command installs it, `synora upgrade` keeps it current, and re-running is always safe.
 
 ## Quick start
 
-### Auto install (uv) — recommended for terminal
-
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap
 ```
 
-Detects **all AI agent CLIs** on your device (Cursor, Claude Code, Codex, etc.) and shows an interactive keyboard picker (checkbox or confirm). Configs are written for all agents; your selection sets verify focus and `selectedAgents` in the manifest.
+Run it in your project directory (or pass `--path <project>`). It will:
+
+1. Detect which agent CLIs are installed and let you pick the ones you use.
+2. Install the tools (codebase-memory-mcp, graphify, semble, rtk, agent-browser) and index your code.
+3. Register the MCP servers in your agents' MCP configs.
+4. Write the rules each agent reads (see [Supported agents](#supported-agents)).
+5. Record the install in `.ai-stack/manifest.json` and run `synora verify`.
+
+Afterwards, **reload your agent's MCP panel** (Cursor: Settings → MCP, Claude Code: `/mcp`) so the new servers appear.
+
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.10+. Node.js 18+ is needed for agent-browser and the Claude Code hooks.
+
+### Commands
+
+| Command | What it does |
+|---------|--------------|
+| `synora bootstrap` | Install the tools and configure your agents |
+| `synora upgrade` | Upgrade the tools to their latest versions and refresh the config |
+| `synora verify` | Check tools, MCP servers, rules and manifest |
+| `synora detect` | List the agent CLIs found on this machine |
+| `synora mcp-health` | Start each MCP server and run the initialize handshake |
+| `synora skills-check` | Check that the rules/policy files are complete |
+| `synora claude-init` | (Re)write only the `.claude/` directory for Claude Code |
+
+Useful flags for `bootstrap`:
 
 ```bash
-# List every ACLI found on this machine
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora detect
-
-# Verify after install (highlights selected ACLIs + MCP health)
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora verify
-
-# MCP initialize health only (codebase-memory, semble, graphify, headroom)
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora mcp-health
-
-# Skills / rules double-check (AGENTS.md pipeline + .cursor/rules fan-out)
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora skills-check
-
-# CI / non-interactive
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap --no-interactive --agents all
+synora bootstrap --agents cursor,claude-code   # skip the picker; ids below, or "all" = every detected agent
+synora bootstrap --no-interactive              # CI / scripts
+synora bootstrap --skip-tools                  # write config only, install no tools
+synora bootstrap --dry-run                     # show the plan, write nothing
+synora bootstrap --globals                     # also write short user-level notes (~/.claude, ~/.codex, ~/.gemini) for your agents
 ```
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.10+. After bootstrap, **reload the IDE MCP panel** (Cursor Settings → MCP, or Claude `/mcp`) so the registered servers show as active.
+Prefer to let your agent do it? Open [INSTALL.md](INSTALL.md) in the agent and say **"Follow INSTALL.md and bootstrap this workspace."** It performs the same steps, and on later sessions reads the manifest instead of reinstalling.
 
-### Manual install (agent-bootstrap)
+## Supported agents
 
-1. Open [INSTALL.md](INSTALL.md) in your AI agent (Cursor, Claude Code, Codex, etc.).
-2. Say: **"Follow INSTALL.md and bootstrap this workspace."**
-3. The agent runs Phases A–18 once (install tools, write configs, index the codebase).
-4. On every later session, the agent reads `.ai-stack/manifest.json` and **activates** the pipeline without reinstalling.
+Pick the agents you use; Synora writes the files each one reads. Agent ids are what `--agents` accepts.
 
-## Stack pipeline
+| Agent (id) | Rules / policy | MCP servers |
+|------------|----------------|-------------|
+| Cursor (`cursor`) | `.cursor/rules/*.mdc` | `.cursor/mcp.json` |
+| Claude Code (`claude-code`) | `CLAUDE.md` + `.claude/` | `.mcp.json` |
+| Codex CLI (`codex`) | `AGENTS.md` | `~/.codex/config.toml` |
+| Gemini CLI (`gemini`) | `GEMINI.md` | `.gemini/settings.json` |
+| GitHub Copilot (`copilot`) | `.github/copilot-instructions.md` | `.vscode/mcp.json` |
+| Antigravity (`antigravity`) | `AGENTS.md` | `.ai-stack/mcp.antigravity.json` |
+| Windsurf (`windsurf`) | `.windsurf/rules/*.md` | `~/.codeium/windsurf/mcp_config.json` |
+| Cline / Roo (`cline`) | `.clinerules` | — |
 
-Synora has two flows: **bootstrap** (once per project) and **runtime** (every agent request).
+Notes:
 
-### Bootstrap install flow
+- Paths starting with `~` are user-level files because that agent has no project-level MCP config.
+- MCP servers are merged by name into the existing file, so servers you added yourself are kept.
+- Every project also gets `.ai-stack/manifest.json`, `ai-stack-orchestrator.js` and a few `.gitignore` / `.sembleignore` / `.env.example` entries.
+- To add an agent later, run `bootstrap --agents` again with the new list.
+
+## How it works
+
+### Install
 
 ```mermaid
 flowchart TB
-  start["synora bootstrap"] --> detect["Detect ACLIs on device"]
-  detect --> pick["Interactive picker"]
-  pick --> p2["Phase 2: scaffold"]
-  p2 --> p3["Phase 3: codebase-memory-mcp + index"]
-  p3 --> p4["Phase 4: graphify + per-root graphs"]
-  p4 --> p5["Phase 5: semble + warmup"]
-  p5 --> p6["Phase 6: headroom"]
-  p6 --> p7["Phase 7: rtk"]
-  p7 --> p8["Phase 8: agent-browser"]
-  p8 --> p9["Phase 9: MCP merge all agents"]
-  p9 --> p10["Phase 10-12: AGENTS.md + rules"]
-  p10 --> p13["Phase 13-14: orchestrator"]
-  p13 --> p18["Phase 18: manifest.json"]
+  start["synora bootstrap"] --> detect["Detect agent CLIs"]
+  detect --> pick["Pick agents (or --agents)"]
+  pick --> tools["Install tools: codebase-memory-mcp, graphify, semble, rtk, agent-browser"]
+  tools --> index["Index code and build graphs"]
+  index --> mcp["Register MCP servers in each agent's config"]
+  mcp --> rules["Write rules / policy for each agent"]
+  rules --> manifest["Write manifest, then verify"]
 ```
 
-### Runtime request flow (every session, every request)
+Re-running is safe: managed blocks (`AI-STACK v4` markers) are replaced in place and MCP entries are merged by name, so a second run updates instead of duplicating.
 
-Matches the canonical order in [INSTALL.md](INSTALL.md) and `AGENTS.md`:
+### How an agent works with Synora (Prompt Master)
+
+Every request goes through the same lifecycle:
 
 ```mermaid
-flowchart TB
-  input[INPUT] --> s1["1 codebase-memory-mcp"]
-  s1 --> s2["2 graphify"]
-  s2 --> s3["3 semble"]
-  s3 --> s4["4 rtk"]
-  s4 --> s5["5 headroom"]
-  s5 --> s6["6 prompt-master"]
-  s6 --> s7["7 ponytail"]
-  s7 --> s8["8 caveman ultra"]
-  s8 --> exec[EXECUTE]
-  exec -->|browser_UI_task| browser["agent-browser"]
-  exec -->|before_deciding| grill["grill-me"]
-  exec -->|after_deciding| premortem["pre-mortem"]
+flowchart LR
+  received --> classified --> investigating --> refined --> previewed --> executing --> validating --> completed
+  classified -. "trivial (--light)" .-> executing
+  previewed -. "complex only" .-> grill["Grill Me"]
+  executing -. "UI task" .-> browser["agent-browser"]
+  validating --> premortem["final Pre-mortem: Critical/High block"] --> completed
 ```
 
-**Runtime order:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → **ponytail** → caveman ultra → execute, with agent-browser / grill-me / pre-mortem when the task requires them.
+1. **Classify** the request (type, complexity, risk, whether it touches UI).
+2. **Investigate** the codebase using the tools below, and look for existing code to reuse.
+3. **Refine** the request into a precise prompt and **preview** the plan.
+4. **Execute.** If the request is clear the agent continues on its own; it asks when something material is ambiguous and pauses for approval before destructive actions.
+5. **Validate** with the project's tests, lint, type check and build, and with agent-browser for UI work.
+6. **Pre-mortem** once at the end: Critical/High risks block completion, Medium ones are recorded, Informational ones are reported.
 
-## What's in the stack
+Grill Me (one-question-at-a-time plan review) runs for complex tasks only. UI is tested with [agent-browser](https://github.com/vercel-labs/agent-browser); anything it cannot check becomes a manual-test document in `.synora/manual-tests/` with `Status: PENDING`, and pending is not "done".
 
-| Tool | Type | Purpose |
-|------|------|---------|
-| [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | MCP server | Persistent knowledge graph, ~120× fewer tokens vs grep/read |
-| [graphify](https://github.com/safishamsi/graphify) | CLI + MCP | Per-domain graphs; MCP queries `graph.json` |
-| [semble](https://github.com/MinishLab/semble) | MCP server | Semantic code search (~98% fewer tokens) |
-| [headroom](https://github.com/chopratejas/headroom) | CLI + MCP | Context compression (60–95%); MCP compress/retrieve/stats |
-| [rtk](https://github.com/rtk-ai/rtk) | CLI | Token-reduction proxy (60–90% savings) |
-| [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | Real browser automation for UI tasks |
-| [prompt-master](https://github.com/nidhinjs/prompt-master) | Behavioral rule | Synora task modes (9-way classify); upstream skill inspiration |
-| [ponytail](https://github.com/DietrichGebert/ponytail) | Behavioral rule | Lazy-senior code ladder (~54% less code, always on) |
-| [caveman ultra](https://github.com/JuliusBrussee/caveman) | Behavioral rule | Minimal output (~65% token reduction) |
-| [grill-me](https://github.com/bradford-marais/grill-me) | Behavioral rule | Plan stress-testing (one question at a time) |
-| [pre-mortem](https://github.com/AndyShaman/premortem) | Behavioral rule | Failure-first risk analysis (tigers / elephants) |
+On Claude Code these steps are enforced by hooks. On other agents they are rules the agent follows.
 
-Behavioral rules are encoded in `AGENTS.md` and agent config files (instruction-only). Synora adapts upstream skills for always-on / on-demand use across Cursor, Windsurf, Copilot, Claude Code, and more — see [Special Thanks](#special-thanks).
+## The toolkit
 
-## Install by agent
+| Tool | Type | Used for |
+|------|------|----------|
+| [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | MCP server | Persistent code knowledge graph: "what calls X", architecture, dead code |
+| [graphify](https://github.com/safishamsi/graphify) | CLI + MCP | Per-directory knowledge graphs that the agent can query |
+| [semble](https://github.com/MinishLab/semble) | MCP server | Semantic code search that returns the exact chunk |
+| [rtk](https://github.com/rtk-ai/rtk) | CLI | Compresses noisy command output before it reaches the agent |
+| [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | Real browser automation for UI testing |
+| [prompt-master](https://github.com/nidhinjs/prompt-master) | Rule | Basis for the request lifecycle above |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | Rule | Minimal-code habits: reuse first, write the least that works |
+| [caveman ultra](https://github.com/JuliusBrussee/caveman) | Rule | Short, direct answers |
+| [grill-me](https://github.com/bradford-marais/grill-me) | Rule | Stress-test a plan, one question at a time |
+| [pre-mortem](https://github.com/AndyShaman/premortem) | Rule | Ask "how will this fail?" before finishing |
 
-### Cursor
+The agent uses the context tools when a task needs them; they are not run on every request. See [Special Thanks](#special-thanks).
 
-1. Clone or copy this repo into your project root (or add [INSTALL.md](INSTALL.md) alone).
-2. Open the project in Cursor and start an agent chat.
-3. Attach or reference [INSTALL.md](INSTALL.md) and say: *"Follow INSTALL.md and bootstrap this workspace."*
-4. After bootstrap, verify:
-   - `.ai-stack/manifest.json` shows `"version": "4.1"`
-   - `AGENTS.md` contains one `AI-STACK v4` managed block
-   - MCP merged into `~/.cursor/mcp.json` (codebase-memory + semble)
-   - `.cursor/rules/*.mdc` mirrored from shared rules (incl. `ponytail.mdc`)
-
-### Claude Code
-
-1. Place [INSTALL.md](INSTALL.md) in your project root.
-2. Run Claude Code in that directory.
-3. Prompt: *"Follow INSTALL.md and bootstrap this workspace."*
-4. After bootstrap, verify:
-   - `./.mcp.json` has `codebase-memory` and `semble` servers
-   - `CLAUDE.md` points to `AGENTS.md`
-   - `.ai-stack/manifest.json` version `4.1`
-
-### Codex CLI (ChatGPT)
-
-1. Place [INSTALL.md](INSTALL.md) in your project root.
-2. Run `codex` from that directory.
-3. Prompt: *"Follow INSTALL.md and bootstrap this workspace."*
-4. After bootstrap, verify:
-   - `~/.codex/config.toml` has `[mcp_servers.codebase-memory]` and `[mcp_servers.semble]`
-   - `AGENTS.md` is the canonical instruction file
-
-### All other supported agents
-
-| Agent | Entry file | MCP config path | Notes |
-|-------|------------|-----------------|-------|
-| GitHub Copilot | `.github/copilot-instructions.md` | `.vscode/mcp.json` | Also reads `AGENTS.md` |
-| Antigravity | `AGENTS.md` | `.ai-stack/mcp.antigravity.json` | Point Antigravity at project MCP JSON |
-| Gemini CLI | `GEMINI.md` | `~/.gemini/settings.json` | Thin pointer → `AGENTS.md` |
-| Windsurf | `.windsurfrules` | — | Rules in `.windsurf/rules/` |
-| Cline / Roo | `.clinerules` | — | Thin pointer → `AGENTS.md` |
-
-Every agent gets thin pointer files that defer to `AGENTS.md`. Update the stack once — all agents pick it up.
-
-## Advanced install options
-
-**Clone then bootstrap** (recommended for teams):
+## Upgrading
 
 ```bash
+synora upgrade
+```
+
+For each tool it finds installed, `synora upgrade` compares the installed version with the latest upstream release, upgrades the ones that are behind, and repairs the ones that no longer start (for example a corrupted `uv tool` environment). It then refreshes MCP registration and the rules for the agents you selected and records the new versions in the manifest.
+
+| Tool | Latest version from | Upgraded with |
+|------|---------------------|---------------|
+| codebase-memory-mcp | GitHub releases, PyPI | `uv tool upgrade` (or reinstall); its `install.sh` for the native binary |
+| graphify | PyPI (`graphifyy`) | `uv tool upgrade` |
+| semble | PyPI | `uv tool upgrade` |
+| rtk | GitHub releases | `cargo install` if installed with cargo, otherwise `install.sh` or npm |
+| agent-browser | npm | `agent-browser upgrade`, then `agent-browser install` |
+
+```bash
+synora upgrade --check            # just report; exit code 1 if something is outdated or broken
+synora upgrade --install-missing  # also install tools that are not installed yet
+synora upgrade --skip-configs     # upgrade tools, leave agent files untouched
+```
+
+If the network is unreachable the latest version shows as `?` and that tool is left as it is. Synora itself is not self-updated: when a newer tag exists, `upgrade` prints the `uvx` command to run it.
+
+## Claude Code integration
+
+Selecting `claude-code` installs `.claude/` with hooks for 7 events, rules, six subagents and five skills.
+
+- **Lifecycle gate:** edits and state-changing shell commands are blocked until the task reaches `executing`; destructive and remote commands (for example `git push`) ask for approval; legacy browser test frameworks are denied.
+- **Models per role:** Opus for architect and reviewer, Sonnet for implementer, investigator and ui-tester, Haiku for mechanical edits. Independent work is run in parallel and dependent work in order.
+- **Subagents follow the same rules** (a short policy digest is injected when each one starts).
+- **Evidence before "done":** tests, lint, types, build and UI checks are run through `task.mjs gate` and recorded. Edits made after the last run make that evidence stale.
+- **GitHub account check:** set `requiredGithubAccount` in `.claude/synora.config.json` and `git push` asks for confirmation if you are logged in as someone else.
+- **Merge guard:** `node .claude/synora/guard.mjs` exits non-zero while a required manual test is not `APPROVED` or a pre-mortem record has open Critical/High findings. Run it in CI.
+
+Gate commands live in `.claude/synora.config.json`; Synora creates it once and never overwrites it. If a hook itself crashes, it fails open (the error goes to `.claude/state/hook-errors.log`) so a Synora bug cannot lock you out of your session.
+
+## Other ways to install
+
+```bash
+# Clone, then open INSTALL.md in your agent
 git clone git@github-hossein:hossein-mohseni/synora.git
-cd synora
-# Open INSTALL.md in your agent and bootstrap
+
+# Or fetch only INSTALL.md at a pinned release
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTALL.md -o INSTALL.md
 ```
 
-**Fetch INSTALL.md without cloning** (pin to a release):
+## Versioning
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.1.3/INSTALL.md -o INSTALL.md
-```
+Git tags follow semver and map to the stack version stored in `.ai-stack/manifest.json`.
 
-Then open `INSTALL.md` in your agent and bootstrap.
-
-## Versioning and releases
-
-Synora uses **semver Git tags** aligned with the **stack version** inside `.ai-stack/manifest.json`.
-
-| Repo tag | Stack version | Meaning |
-|----------|---------------|---------|
-| `v4.1.3` | `4.1` | Current release — MCP smoke, skills-check, ponytail, full tool links |
+| Repo tag | Stack | Highlights |
+|----------|-------|------------|
+| `v4.2.0` | `4.2` | Per-agent install, `synora upgrade`, request lifecycle, Claude Code hooks; context-compression tool removed |
+| `v4.1.3` | `4.1` | MCP smoke, skills-check, ponytail, full tool links |
 | `v4.1.2` | `4.1` | ACLI picker + stack polish |
 | `v4.1.1` | `4.1` | Pipeline / progress fixes |
 | `v4.1.0` | `4.1` | uv CLI auto-install + stack 4.1 |
 | `v4.0.0` | `4.0` | Initial public docs + installer |
 
-- **Repo version** (`v4.1.3`) — what you clone, curl, or `uvx` from Git.
-- **Stack version** (`4.1` in manifest) — what the installer checks at session bootstrap.
-- **Managed-block marker** (`AI-STACK v4`) — idempotent update regions in config files.
-
-See [CHANGELOG.md](CHANGELOG.md) for release history.
+See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ## Prerequisites
 
-| Requirement | Used by |
-|-------------|---------|
-| **uv** | Auto-install CLI (`synora bootstrap`); also installs Python stack tools |
-| **git** | Clone, manifest, workspace discovery |
-| **Node.js 18+** and **npm** | headroom, rtk, agent-browser |
-| **Python 3.10+** | codebase-memory-mcp, graphify, semble |
-| **uv** (recommended) or **pipx** | Python tool installs (`uv tool install`) |
+| Requirement | Needed for |
+|-------------|------------|
+| Python 3.10+ and **uv** (or pipx) | Running `synora`; installing codebase-memory-mcp, graphify, semble |
+| **git** | Workspace discovery |
+| Node.js 18+ and npm | agent-browser, the rtk npm route, Claude Code hooks |
 
-Synora adds `$HOME/.local/bin` to PATH automatically (bash/zsh).
-
-## Verify installation
-
-After bootstrap, confirm:
-
-```bash
-# Manifest present and current
-cat .ai-stack/manifest.json | grep '"version"'
-
-# Tools reachable (some may be npm-global)
-codebase-memory-mcp --version
-graphify --version
-semble --version 2>/dev/null || which semble
-rtk --version
-agent-browser --version
-
-# Single managed block in AGENTS.md
-grep -c 'AI-STACK v4' AGENTS.md   # expect 2 (open + close markers)
-```
-
-Phase 17 in [INSTALL.md](INSTALL.md) runs a full verification checklist automatically.
+`$HOME/.local/bin` is added to the PATH used for child processes, and to `~/.bashrc` / `~/.zshrc` if they exist.
 
 ## Troubleshooting
 
-| Issue | Fix |
-|-------|-----|
-| Agent reinstalls every session | Check `.ai-stack/manifest.json` — `"version"` must be `"4.1"` |
-| Duplicate MCP servers | Re-run bootstrap; installer merges by key (overwrites, never duplicates) |
-| graphify OOM on large repos | Installer falls back to `--no-cluster` automatically |
-| semble has no `index` cmd | Warm up via `semble search . --top-k 1` (0.3.x behavior) |
-| Tool not in PATH | Ensure `$HOME/.local/bin` is in your shell RC; restart terminal |
-| MCP subcommand differs | Adjust per upstream README; update managed block in place |
-| pip blocked on system Python | Installer tries `uv` → `pipx` → `pip --break-system-packages` |
+| Problem | Fix |
+|---------|-----|
+| A tool shows as `broken` | Run `synora upgrade`; it reinstalls a corrupted `uv tool` environment |
+| MCP servers do not show in the agent | Reload the agent's MCP panel; run `synora mcp-health` |
+| Tool not found | Make sure `$HOME/.local/bin` is on PATH and restart the terminal |
+| Agent reinstalls every session | `.ai-stack/manifest.json` must have `"version": "4.2"` |
+| graphify runs out of memory on a large repo | The installer retries with `--no-cluster` automatically |
+| semble has no `index` command | Warm it up with `semble search . --top-k 1` |
+| pip blocked on system Python | The installer tries `uv`, then `pipx`, then `pip --break-system-packages` |
 
 ## FAQ
 
-**Is re-running INSTALL.md safe?**  
-Yes. Synora is idempotent — manifest checks, managed-block replacement, and MCP merge-by-key prevent duplication.
+**Is it safe to run bootstrap again?**
+Yes. Managed blocks are replaced in place, MCP entries are merged by name, and nothing is duplicated.
 
-**Can I use multiple agents on the same repo?**  
-Yes. One `AGENTS.md`, thin pointers per agent, shared MCP servers. Bootstrap writes configs for all agents.
+**Can I use several agents on one repo?**
+Yes: `--agents cursor,claude-code`. Tools are installed once and each agent gets its own files.
 
-**How do I upgrade from stack 4.0 to 4.1?**  
-Run `uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap --force`, or re-open [INSTALL.md](INSTALL.md) in your agent.
+**How do I add or change agents later?**
+Run `synora bootstrap --agents <new list>` again. Files written earlier are not deleted.
 
-**How do I upgrade from stack 4.1 to 4.2?**  
-Check out the matching Git tag, re-run `synora bootstrap` or open [INSTALL.md](INSTALL.md) in your agent.
+**How do I upgrade?**
+`synora upgrade`. To move to a newer Synora release, run it through `uvx --from git+https://github.com/hossein-mohseni/synora@<tag> synora upgrade`.
 
-**Do I need every tool?**  
-headroom and rtk fall back to behavioral rules if install fails. MCP servers (codebase-memory, semble) are core to the pipeline.
+**Coming from 4.1?**
+The context-compression tool was removed and its MCP entries are pruned from files Synora manages. Agent files are now written only for the agents you pick, and `.ai-stack/rules` and `.github/instructions` are no longer generated. Run `synora bootstrap --agents <ids>` once.
+
+**Do I need every tool?**
+codebase-memory and semble are the core. rtk is optional; without it commands just run unfiltered.
 
 ## Project layout
 
 ```
 synora/
-├── README.md          ← you are here
-├── README.zh.md / README.fa.md / README.ar.md
-├── INSTALL.md         ← agent-executable bootstrap (Phases A–18)
-├── pyproject.toml     ← Python package (synora CLI)
-├── synora/            ← bootstrap / verify / detect implementation
-├── CHANGELOG.md
-├── LICENSE
-└── .ai-stack/         ← created on install (manifest, cache, helpers)
+├── INSTALL.md            agent-executable version of the bootstrap
+├── pyproject.toml        Python package (the synora CLI)
+├── synora/               CLI: bootstrap, verify, upgrade, per-agent file map (surfaces.py)
+│   └── payload/claude/   what gets copied to .claude/ (hooks, rules, subagents, skills)
+├── tests/                unit tests and the agent-browser UI check
+├── .github/              CI, merge-guard workflow, ruleset and CODEOWNERS
+├── README*.md, CHANGELOG*.md
+└── LICENSE
 ```
 
-After bootstrap, the agent also creates `AGENTS.md`, agent pointer files, MCP configs, and `.cursor/rules/`.
+In your own project, Synora adds `.ai-stack/` (manifest, cache) plus the files listed under [Supported agents](#supported-agents).
 
 ## Special Thanks
 
@@ -290,11 +282,10 @@ Synora orchestrates excellent open-source tools built by others. We are grateful
 | codebase-memory-mcp | [DeusData/codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | Persistent knowledge-graph MCP server |
 | graphify | [safishamsi/graphify](https://github.com/safishamsi/graphify) | Per-domain knowledge graphs + MCP |
 | semble | [MinishLab/semble](https://github.com/MinishLab/semble) | Semantic code search via MCP |
-| headroom | [chopratejas/headroom](https://github.com/chopratejas/headroom) | Context compression + MCP |
 | rtk | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | CLI token-reduction proxy |
 | agent-browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | Browser automation for UI tasks |
 | prompt-master | [nidhinjs/prompt-master](https://github.com/nidhinjs/prompt-master) | Intent / routing inspiration for Synora task modes |
-| ponytail | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Lazy-senior minimal-code skill (always-on rule) |
+| ponytail | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Lazy-senior minimal-code skill |
 | caveman | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Terse output / caveman ultra mode |
 | grill-me | [bradford-marais/grill-me](https://github.com/bradford-marais/grill-me) | Plan stress-testing (one question at a time) |
 | pre-mortem | [AndyShaman/premortem](https://github.com/AndyShaman/premortem) | Failure-first risk analysis |

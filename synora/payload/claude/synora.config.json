@@ -1,0 +1,8 @@
+{
+  "gates": {},
+  "uiScreenshot": "screenshots/ui-check.png",
+  "qualityDir": ".synora/quality",
+  "manualTestDir": ".synora/manual-tests",
+  "requiredGithubAccount": null,
+  "legacyBrowserFrameworks": false
+}

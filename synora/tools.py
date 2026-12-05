@@ -129,35 +129,34 @@ def install_tools(
     console: Console | None = None,
 ) -> dict[str, str]:
     versions: dict[str, str] = {}
-    tool_names = ("codebase-memory-mcp", "graphify", "semble", "headroom", "rtk", "agent-browser")
+    tool_names = ("codebase-memory-mcp", "graphify", "semble", "rtk", "agent-browser")
 
     if skip_tools:
-        _log(console, "\n[cyan]Phase 3-8[/cyan] [dim]skipped (--skip-tools)[/dim]")
+        _log(console, "\n[cyan]Phase 3-7[/cyan] [dim]skipped (--skip-tools)[/dim]")
         for name in tool_names:
             versions[name] = _tool_version(name) if which(name) else "skipped"
         return versions
 
     if dry_run:
-        _log(console, "\n[cyan]Phase 3-8[/cyan] [dim]dry-run - would install:[/dim]")
+        _log(console, "\n[cyan]Phase 3-7[/cyan] [dim]dry-run - would install:[/dim]")
         for phase, name in (
             (3, "codebase-memory-mcp (+ index)"),
             (4, "graphify (+ per-root graphs)"),
             (5, "semble (+ warmup)"),
-            (6, "headroom"),
-            (7, "rtk"),
-            (8, "agent-browser (+ engine + smoke)"),
+            (6, "rtk"),
+            (7, "agent-browser (+ engine + smoke)"),
         ):
             _log(console, f"  Phase {phase}: {name}")
         for name in tool_names:
             versions[name] = "dry-run"
         return versions
 
-    _log(console, "\n[bold]Installing stack tools (phases 3-8)[/bold]")
+    _log(console, "\n[bold]Installing stack tools (phases 3-7)[/bold]")
     _log(console, f"  [dim]workspace:[/dim] {ws.project_root}")
     _log(console, f"  [dim]src roots:[/dim] {', '.join(ws.src_roots)}")
 
     # Phase 3
-    ok = install_python_tool(
+    install_python_tool(
         "codebase-memory-mcp",
         console,
         phase=3,
@@ -178,7 +177,7 @@ def install_tools(
             _status(console, False, "index failed (non-fatal)")
 
     # Phase 4
-    ok = install_python_tool("graphify", console, pip_name="graphifyy", phase=4)
+    install_python_tool("graphify", console, pip_name="graphifyy", phase=4)
     versions["graphify"] = _tool_version("graphify") if which("graphify") else "missing"
     if which("graphify"):
         for src in ws.src_roots:
@@ -203,7 +202,7 @@ def install_tools(
             _status(console, (out / "graph.json").exists(), f"graph {domain}")
 
     # Phase 5
-    ok = install_python_tool("semble", console, phase=5)
+    install_python_tool("semble", console, phase=5)
     versions["semble"] = _tool_version("semble") if which("semble") else "missing"
     if which("semble"):
         _log(console, "    warming semble index (semble 0.3.x has no index cmd)...")
@@ -218,66 +217,14 @@ def install_tools(
             _status(console, False, "semble warmup skipped")
 
     # Phase 6
-    _log(console, "\n[cyan]Phase 6[/cyan] [bold]headroom[/bold]")
-    versions["headroom"] = _install_headroom(ws, console)
-
-    # Phase 7
-    _log(console, "\n[cyan]Phase 7[/cyan] [bold]rtk[/bold]")
+    _log(console, "\n[cyan]Phase 6[/cyan] [bold]rtk[/bold]")
     versions["rtk"] = _install_rtk(console)
 
-    # Phase 8
-    _log(console, "\n[cyan]Phase 8[/cyan] [bold]agent-browser[/bold]")
+    # Phase 7
+    _log(console, "\n[cyan]Phase 7[/cyan] [bold]agent-browser[/bold]")
     versions["agent-browser"] = _install_agent_browser(console)
 
     return versions
-
-
-def _install_headroom(ws: WorkspaceInfo, console: Console | None) -> str:
-    # Prefer Python package with MCP extra so `headroom mcp serve` works in IDEs
-    if which("uv"):
-        _log(console, "    installing headroom-ai[mcp] via uv tool...")
-        if _run_visible(console, ["uv", "tool", "install", "headroom-ai[mcp]"], timeout=300):
-            if which("headroom"):
-                _status(console, True, _tool_version("headroom"))
-                return _tool_version("headroom")
-        _run_visible(console, ["uv", "tool", "upgrade", "headroom-ai[mcp]"], timeout=120)
-
-    if which("headroom"):
-        ver = _tool_version("headroom")
-        _status(console, True, ver)
-        return ver
-
-    if which("pip"):
-        _log(console, "    installing headroom-ai[mcp] via pip...")
-        if _run_visible(
-            console,
-            ["pip", "install", "--upgrade", "--break-system-packages", "headroom-ai[mcp]"],
-            timeout=300,
-        ) and which("headroom"):
-            ver = _tool_version("headroom")
-            _status(console, True, ver)
-            return ver
-
-    if not which("npm"):
-        _status(console, False, "headroom missing - behavioral fallback active")
-        return "missing"
-    if (ws.project_root / "package.json").exists():
-        _log(console, f"    installing headroom-ai via {ws.pkg_mgr} (dev dependency)...")
-        ok = _run_visible(
-            console,
-            [ws.pkg_mgr, "install", "--save-dev", "headroom-ai@latest"],
-            cwd=ws.project_root,
-            timeout=300,
-        )
-    else:
-        _log(console, "    installing headroom-ai globally via npm...")
-        ok = _run_visible(console, ["npm", "install", "-g", "headroom-ai@latest"], timeout=300)
-    if which("headroom"):
-        ver = _tool_version("headroom")
-        _status(console, True, ver)
-        return ver
-    _status(console, ok, "headroom-ai (MCP may need: pip/uv install headroom-ai[mcp])")
-    return "installed" if ok else "missing"
 
 
 def _install_rtk(console: Console | None) -> str:

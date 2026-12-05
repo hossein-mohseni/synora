@@ -1,0 +1,5 @@
+# With the ruleset's "require code owner review", these paths cannot change without the owner's approval.
+*                                               @hossein-mohseni
+/.github/                                       @hossein-mohseni
+/.synora/                                       @hossein-mohseni
+/synora/payload/claude/synora/                  @hossein-mohseni

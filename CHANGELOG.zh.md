@@ -17,6 +17,29 @@ Synora 的所有重要变更均记录于此。
 
 ## [未发布]
 
+## [4.2.0] - 2026-12-05
+
+### 新增
+
+- `synora upgrade`（`--check`、`--install-missing`、`--skip-configs`）：检测已安装工具，与上游（PyPI / npm / GitHub）对比，升级或修复（含损坏的 `uv tool` 环境），并仅为所选代理重新同步配置
+- 按代理安装范围（`synora/surfaces.py`）：每个代理只获得自己的策略/规则与 MCP 配置
+- Prompt Master 生命周期（received → … → completed），含分类器、预览与执行关卡
+- `.claude/` 中的 Claude Code 载荷（`synora claude-init`）：7 类 hook 事件、6 个显式指定模型的子代理、规则、技能、基于证据的质量关卡、最终 pre-mortem、手动测试文档、GitHub 账号守卫
+- agent-browser UI 关卡（`tests/ui/ui_check.py`）；不使用 Playwright，无静默回退
+
+### 变更
+
+- `synora bootstrap` 仅为所选代理写入 MCP 配置、策略与规则；`--agents` 接受任一受支持 id；未选择则只装工具
+- `synora verify` 与 `synora skills-check` 只检查所选代理
+- Gemini、Copilot、Cline 使用自包含策略文件；Cursor 与 Windsurf 使用原生规则目录
+- 上下文工具（codebase-memory、graphify、semble、rtk）改为按需使用，不再是常开流水线
+- 技术栈 4.2；CLI 与文档固定到 `@v4.2.0`
+
+### 移除
+
+- headroom：安装器、MCP 服务条目（从受管配置中清理）、hooks 与文档
+- 对未选代理的写入：`AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、`.windsurfrules`、`.clinerules`、`.ai-stack/rules`、`.github/instructions`、全局 `~/.cursor/mcp.json`
+
 ## [4.1.3] - 2026-08-24
 
 ### 新增
