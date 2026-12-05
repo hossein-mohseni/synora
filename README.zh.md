@@ -186,9 +186,14 @@ synora upgrade --skip-configs     # 升级工具，不动代理文件
 - **子代理遵循同样的规则**（每个子代理启动时注入一份简短的策略摘要）。
 - **完成前要有证据**：测试、lint、类型、构建与 UI 检查通过 `task.mjs gate` 运行并记录；最后一次运行之后的修改会让证据失效。
 - **GitHub 账号检查**：在 `.claude/synora.config.json` 设置 `requiredGithubAccount`，若登录的是别的账号，`git push` 会要求确认。
-- **合并守卫**：`node .claude/synora/guard.mjs` 在存在未被 `APPROVED` 的必需手动测试，或 pre-mortem 记录中有未解决的 Critical/High 时返回非零。请在 CI 中运行。
+- **变更靠检测而非自报**：任务开始时记录工作区基线，并在每次决策时对比（git status 与 HEAD；非 git 目录用文件哈希）。通过 Bash、Python 等任何工具所做的修改，与 Edit 工具一样需要通过关卡；任务开始前已有的改动不会算在该任务头上。无法验证变更时，会修改代码的任务仍然要求关卡。
+- **UI 关卡 = 真实的 agent-browser 运行**：运行 `gate ui` 时会记录每次 `agent-browser` 调用（参数、退出码、截图路径与哈希）。只有 agent-browser 真正运行并成功，执行了 `open`、`snapshot` 和至少一次断言，且由 agent-browser 拍摄了有效且未被改动的截图，关卡才会通过。注释、手工制作的 PNG、其他任务的截图都不算证据。agent-browser 不可用时关卡保持**未解决**并生成手动测试文档，不会回退到 Playwright。
+- **按任务隔离的状态**：每个任务有独立目录 `.claude/state/tasks/<id>/`，每个会话有独立指针；新任务或第二个会话不会覆盖未完成的证据。`task.mjs list` / `adopt` / `archive`（只移动，不删除）。v4.2.0 的共享状态首次使用时复制而不是删除。
+- **模型识别**：仅精确匹配别名与 id；`opusplan` 视为混合模式（仅规划模式使用 Opus，执行时是 Sonnet），并提示升级到 Opus 的 `synora-architect`；未知或缺失的模型信息会给出可见提示。
+- **失败策略**：三个强制事件（`UserPromptSubmit`、`PreToolUse`、`Stop`）无法评估时**默认拒绝**（包括引擎加载失败），并给出恢复方法；诊断类事件失败时放行。绕过只能由你授权：`! node .claude/synora/task.mjs override --reason "…"`（仅限当前任务，写入每份报告）或在你自己的 shell 中设置 `SYNORA_HOOK_FAILURE=allow`。
+- **合并守卫（CI）**：`merge-guard.yml` 在每次推送以及每次提交/撤销评审时运行。审批人和必需检查取自**基础分支**的 `.github/synora-approvers.json`。必需的 CI 检查必须在 PR 的 head 提交上成功；涉及手动测试或用户处置时，必须有授权审批人对**该 head 提交**的 GitHub 评审（Markdown 中手写的 `Status: APPROVED` 不够；过期、被撤销或针对其他提交的批准会被忽略）；存在未解决的 Critical/High 时阻止合并。需要你在 GitHub 上自行导入 `.github/rulesets/main.json`，文件本身不会强制任何东西。已知限制：GitHub 不允许 PR 作者批准自己的 PR，单人维护时需要第二位审批人。
 
-关卡命令写在 `.claude/synora.config.json` 中；Synora 只创建一次，不会覆盖。若 hook 自身崩溃，它会放行（错误写入 `.claude/state/hook-errors.log`），避免 Synora 的缺陷把你锁在会话之外。
+关卡命令写在 `.claude/synora.config.json` 中；Synora 只创建一次，不会覆盖。错误会写入 `.claude/state/hook-errors.log`，`task.mjs doctor` 可检查状态。局限：能不受限制使用 shell 的代理仍可伪造本地磁盘上的内容；CI 守卫、ruleset 与人工评审才是最后防线。两个会话共用同一工作区会看到彼此的改动（请为每个会话使用 `git worktree`）。
 
 ## 其他安装方式
 

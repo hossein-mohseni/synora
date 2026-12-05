@@ -17,6 +17,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Completion gates could be bypassed by Bash/Python/shell edits: changes are now detected from the working tree against a baseline taken at task start (git or file hashes), independent of the tool; pre-existing changes are not attributed to the task; deletions, renames and generated files count; unverifiable changes keep gates required
+- Command exemption matched `/task\.mjs|agent-browser/` anywhere in the text: replaced by a tokenizer and per-segment allow-list; only read-only commands run before `executing`, `task.mjs` is identified by resolved path and `agent-browser` by bare executable name
+- UI gate evidence could be fabricated with a comment and a PNG: `gate ui` now records real `agent-browser` invocations (exit codes, screenshot path/hash/time), requires open + snapshot + an assertion + a valid unmodified screenshot taken by agent-browser in that run, and binds evidence to the task and run
+- Unavailable agent-browser now leaves the UI gate unresolved and writes a Manual Test Document; there is no fallback
+- UI work could skip the UI gate: category, changes-repo-state, changes-UI and UI-validation-required are separate; UI files always owe the `ui` gate
+- A new prompt deleted the previous task's evidence and sessions shared one state directory: state is per task and per session, unfinished tasks are superseded, never overwritten; legacy state is copied, not deleted
+- `opusplan` was treated as Opus by substring: exact ids/aliases only, `opusplan` is reported as hybrid, unknown/missing metadata gives a visible diagnostic
+- Concurrent `premortem add` calls could lose findings: read-modify-write is now locked
+- A hook that failed to load exited non-zero (a non-blocking error): `hook.mjs` is now a launcher that fails closed for `UserPromptSubmit`, `PreToolUse` and `Stop`; mutation is refused when the state directory is unwritable
+
+### Added
+
+- Task-scoped state with `task.mjs list|adopt|archive|model|doctor|override`, user-authorised `waive` and `override` recorded in every report
+- Merge guard verifies a GitHub review by a configured approver on the exact head commit, required CI check runs on that commit, and open Critical/High pre-mortem findings; `merge-guard.yml` re-runs on review events and reads policy from the base branch (`.github/synora-approvers.json`)
+- Regression tests: change detection, shell policy, UI gate, classification, state, models, failure policy, merge guard, workflow consistency
+
+### Changed
+
+- `require_last_push_approval` is now `true` in `.github/rulesets/main.json` (the ruleset still has to be imported on GitHub by the owner)
+
 ## [4.2.0] - 2026-12-05
 
 ### Added

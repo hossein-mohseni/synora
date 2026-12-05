@@ -463,9 +463,11 @@ Written per selected agent (and nothing else):
   claude-code          ./CLAUDE.md -> .claude/rules (AGENTS.md is NOT imported: no double loading)
        .claude/        ENFORCED, not just documented
          settings.json   7 hook events -> .claude/synora/hook.mjs (merged; foreign hooks preserved)
-         synora/         node engine: classification, state machine, gates, evidence, scheduler
+         synora/         node engine: hook.mjs (fail-closed launcher) -> hook-main.mjs; classification, task-scoped
+                         state machine, tool-independent change detection, shell allow-list, gates, evidence, scheduler
          rules/ agents/ skills/   synora-* only (explicit models: Opus / Sonnet / Haiku roles)
-         state/          runtime task state (gitignored)
+         state/          runtime task state, one directory per task (gitignored; migrated copy-only from v4.2.0)
+       UI gate: recorded real agent-browser runs only; unavailable agent-browser = unresolved + Manual Test Document
   Global pointers (optional, --globals, selected agents only): ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.gemini/GEMINI.md
 
 ═════════════════════════════════════════
