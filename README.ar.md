@@ -9,7 +9,7 @@
 [English](README.md) · [中文](README.zh.md) · [فارسی](README.fa.md) · **العربية**
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.2.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.0)
+[![Release](https://img.shields.io/badge/release-v4.2.1-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.1)
 [![Stack](https://img.shields.io/badge/stack-4.2-orange.svg)](INSTALL.md)
 
 <br /><br />
@@ -36,7 +36,7 @@ Synora أداة تثبيت بسطر الأوامر تجهّز وكلاء الب�
 ## البدء السريع
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora bootstrap
 ```
 
 شغّله داخل مجلد المشروع (أو مرّر `--path <المشروع>`). سيقوم بما يلي:
@@ -204,7 +204,7 @@ synora upgrade --skip-configs     # رقِّ الأدوات دون لمس ملف
 git clone git@github-hossein:hossein-mohseni/synora.git
 
 # أو اجلب INSTALL.md فقط من إصدار محدد
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.1/INSTALL.md -o INSTALL.md
 ```
 
 ## الإصدارات
@@ -213,6 +213,7 @@ curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTA
 
 | وسم المستودع | المكدس | أبرز ما فيه |
 |--------------|--------|-------------|
+| `v4.2.1` | `4.2` | تحصين: كشف تغييرات مستقل عن الأداة، قائمة سماح لـ shell، تسجيل تشغيل agent-browser الحقيقي، حالة لكل مهمة، موافقة دمج موثوقة |
 | `v4.2.0` | `4.2` | تثبيت لكل وكيل، و`synora upgrade`، ودورة الطلب، وhooks لـ Claude Code؛ وأُزيلت أداة ضغط السياق |
 | `v4.1.3` | `4.1` | صحة MCP وskills-check وponytail وروابط الأدوات |
 | `v4.1.2` | `4.1` | منتقي ACLI وصقل المكدس |

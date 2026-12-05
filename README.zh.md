@@ -7,7 +7,7 @@
 [English](README.md) · **中文** · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.2.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.0)
+[![Release](https://img.shields.io/badge/release-v4.2.1-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.1)
 [![Stack](https://img.shields.io/badge/stack-4.2-orange.svg)](INSTALL.md)
 
 <br /><br />
@@ -34,7 +34,7 @@ Synora 是一个命令行安装器，为你的 AI 编程代理（Cursor、Claude
 ## 快速开始
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora bootstrap
 ```
 
 在项目目录中运行（或用 `--path <项目>` 指定）。它会：
@@ -202,7 +202,7 @@ synora upgrade --skip-configs     # 升级工具，不动代理文件
 git clone git@github-hossein:hossein-mohseni/synora.git
 
 # 或只获取固定版本的 INSTALL.md
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.1/INSTALL.md -o INSTALL.md
 ```
 
 ## 版本
@@ -211,6 +211,7 @@ Git 标签遵循 semver，并对应 `.ai-stack/manifest.json` 中的技术栈版
 
 | 仓库标签 | 技术栈 | 要点 |
 |----------|--------|------|
+| `v4.2.1` | `4.2` | 加固：与工具无关的变更检测、shell 白名单、真实 agent-browser 运行记录、按任务隔离的状态、可信的合并审批 |
 | `v4.2.0` | `4.2` | 按代理安装、`synora upgrade`、请求生命周期、Claude Code hooks；移除上下文压缩工具 |
 | `v4.1.3` | `4.1` | MCP 健康检查、skills-check、ponytail、完整工具链接 |
 | `v4.1.2` | `4.1` | ACLI 选择器与栈打磨 |

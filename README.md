@@ -7,7 +7,7 @@
 **English** · [中文](README.zh.md) · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.2.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.0)
+[![Release](https://img.shields.io/badge/release-v4.2.1-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.1)
 [![Stack](https://img.shields.io/badge/stack-4.2-orange.svg)](INSTALL.md)
 
 <br /><br />
@@ -34,7 +34,7 @@ One command installs it, `synora upgrade` keeps it current, and re-running is al
 ## Quick start
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora bootstrap
 ```
 
 Run it in your project directory (or pass `--path <project>`). It will:
@@ -221,7 +221,7 @@ Enforcement is by hooks in the agent's own environment. An agent (or person) wit
 git clone git@github-hossein:hossein-mohseni/synora.git
 
 # Or fetch only INSTALL.md at a pinned release
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.1/INSTALL.md -o INSTALL.md
 ```
 
 ## Versioning
@@ -230,6 +230,7 @@ Git tags follow semver and map to the stack version stored in `.ai-stack/manifes
 
 | Repo tag | Stack | Highlights |
 |----------|-------|------------|
+| `v4.2.1` | `4.2` | Hardening: tool-independent change detection, shell allow-list, recorded agent-browser UI evidence, task-scoped state, trusted merge approval |
 | `v4.2.0` | `4.2` | Per-agent install, `synora upgrade`, request lifecycle, Claude Code hooks; context-compression tool removed |
 | `v4.1.3` | `4.1` | MCP smoke, skills-check, ponytail, full tool links |
 | `v4.1.2` | `4.1` | ACLI picker + stack polish |

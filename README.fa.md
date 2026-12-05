@@ -9,7 +9,7 @@
 [English](README.md) · [中文](README.zh.md) · **فارسی** · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.2.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.0)
+[![Release](https://img.shields.io/badge/release-v4.2.1-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.1)
 [![Stack](https://img.shields.io/badge/stack-4.2-orange.svg)](INSTALL.md)
 
 <br /><br />
@@ -36,7 +36,7 @@ Synora یک نصب‌کننده خط فرمان است که عامل‌های ک
 ## شروع سریع
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora bootstrap
 ```
 
 آن را در پوشه پروژه اجرا کنید (یا با `--path <پروژه>`). این دستور:
@@ -204,7 +204,7 @@ synora upgrade --skip-configs     # ابزارها را ارتقا بده، فا
 git clone git@github-hossein:hossein-mohseni/synora.git
 
 # یا فقط INSTALL.md را در یک نسخه مشخص بگیرید
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.1/INSTALL.md -o INSTALL.md
 ```
 
 ## نسخه‌گذاری
@@ -213,6 +213,7 @@ curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTA
 
 | تگ مخزن | پشته | نکات |
 |---------|------|------|
+| `v4.2.1` | `4.2` | تقویت امنیتی: تشخیص تغییر مستقل از ابزار، allow-list برای shell، ثبت اجرای واقعی agent-browser، state جدا برای هر تسک، تأیید merge قابل‌اعتماد |
 | `v4.2.0` | `4.2` | نصب به‌ازای عامل، `synora upgrade`، چرخه درخواست، hookهای Claude Code؛ ابزار فشرده‌سازی زمینه حذف شد |
 | `v4.1.3` | `4.1` | MCP health، skills-check، ponytail، لینک همه ابزارها |
 | `v4.1.2` | `4.1` | انتخابگر ACLI و پولیش پشته |

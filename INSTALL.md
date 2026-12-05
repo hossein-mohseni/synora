@@ -97,16 +97,16 @@ Terminal users can run the same Phases 0–18 automatically — no agent require
 Always pass --path to a real project (never bootstrap $HOME or /root without --force).
 
   # Auto-install (detects ACLIs, interactive picker, writes all configs)
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap --path .
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora bootstrap --path .
 
   # Preview all detected ACLIs on this device
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora detect --path .
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora detect --path .
 
   # Post-install verification (Phase 17; also runs at end of bootstrap unless --skip-verify)
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora verify --path .
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora verify --path .
 
   # Target another project directory
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap --path /path/to/project
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora bootstrap --path /path/to/project
 
 What the CLI actually runs (matches this doc):
   Phase 0   ACLI detect + interactive picker (files are written ONLY for the selected agents)
@@ -131,10 +131,10 @@ What the CLI actually runs (matches this doc):
   Phase 17  synora verify (includes MCP health; skip with --skip-verify)
 
 Also useful:
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora upgrade --path .         # detect, compare with upstream, upgrade/repair, re-sync selected agents
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora upgrade --check --path .  # report only (exit 1 if outdated/broken)
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora claude-init --path .   # only .claude/ policy
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora mcp-health --path .
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora upgrade --path .         # detect, compare with upstream, upgrade/repair, re-sync selected agents
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora upgrade --check --path .  # report only (exit 1 if outdated/broken)
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora claude-init --path .   # only .claude/ policy
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora mcp-health --path .
 
 Interactive ACLI picker (v4.1.1+):
   - Scans device for Cursor, Claude Code, Codex, Gemini, Copilot, Antigravity, Windsurf, Cline
@@ -444,9 +444,9 @@ PHASE 10–12 — POLICY + RULES FOR THE SELECTED AGENTS  (generated)
 These files are GENERATED, not hand-copied (copied templates drift). Run once; idempotent
 (managed blocks are replaced in place, never duplicated):
 
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap --skip-tools --skip-verify --agents <ids> --path .
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora bootstrap --skip-tools --skip-verify --agents <ids> --path .
   # Claude Code policy only (no tool installs, no global config writes):
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora claude-init --path .
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora claude-init --path .
 
 Source of truth inside the package: synora/surfaces.py (agent -> files), synora/templates.py
 (agents_block, RULES) and synora/payload/claude/ (hooks, rules, agents, skills).

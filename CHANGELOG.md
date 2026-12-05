@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.1] - 2026-12-05
+
 ### Fixed
 
 - Completion gates could be bypassed by Bash/Python/shell edits: changes are now detected from the working tree against a baseline taken at task start (git or file hashes), independent of the tool; pre-existing changes are not attributed to the task; deletions, renames and generated files count; unverifiable changes keep gates required
