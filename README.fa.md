@@ -25,51 +25,98 @@
 
 ## Synora چیست؟
 
-Synora یک **لایه بهینه‌سازی مستقل از مدل و توانی** برای عامل‌های کدنویسی AI است. ابزارهای پشته را یک‌بار نصب می‌کند (حافظه پایدار کد، جستجوی معنایی، گراف دانش، کاهش توکن، تست مرورگر) و **فقط فایل‌های عامل‌هایی را می‌نویسد که انتخاب کرده‌اید** — Cursor، Claude Code، Codex، Gemini، Copilot، Antigravity، Windsurf یا Cline؛ برای عامل‌هایی که استفاده نمی‌کنید چیزی نوشته نمی‌شود. روی آن، چرخه اجباری درخواست (Prompt Master)، دروازه‌های کیفیت مبتنی بر شواهد و — در Claude Code — ارکستراسیون اجباری با hook قرار دارد.
+Synora یک نصب‌کننده خط فرمان است که عامل‌های کدنویسی AI شما (Cursor، Claude Code، Codex، Gemini CLI، Copilot، Antigravity، Windsurf، Cline) را با یک جعبه‌ابزار مشترک و یک شیوه کار مشترک راه‌اندازی می‌کند.
+
+- **ابزارها** که زمینه ارزان و دقیق به عامل می‌دهند: گراف دانش کد، جستجوی معنایی، خروجی کوتاه‌تر دستورها و یک مرورگر واقعی برای بررسی UI.
+- **قوانین** که به عامل می‌گویند چطور کار کند: اول درخواست را بفهمد، طرح را نشان بدهد، از کد موجود استفاده کند، کمترین کد را بنویسد، کوتاه جواب بدهد و قبل از اعلام پایان راستی‌آزمایی کند.
+- **Hookها** (در Claude Code) که این قوانین را اجباری می‌کنند، نه اینکه فقط درخواست کنند.
+
+یک دستور نصب می‌کند، `synora upgrade` به‌روزش نگه می‌دارد و اجرای دوباره همیشه بی‌خطر است.
 
 ## شروع سریع
-
-### نصب خودکار (uv) — پیشنهادی برای ترمینال
 
 ```bash
 uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap
 ```
 
-عامل‌های AI نصب‌شده روی دستگاه را تشخیص می‌دهد و اجازه انتخاب می‌دهد. **فقط عامل‌های انتخاب‌شده فایل و پیکربندی می‌گیرند** و بقیه دست‌نخورده می‌مانند؛ با `--agents cursor,claude-code` (هر شناسه پشتیبانی‌شده یا `all` = همه عامل‌های شناسایی‌شده) انتخابگر را رد کنید. اگر هیچ عاملی انتخاب نشود فقط ابزارها نصب می‌شوند. برای ارتقای پشته از `synora upgrade` استفاده کنید.
+آن را در پوشه پروژه اجرا کنید (یا با `--path <پروژه>`). این دستور:
+
+1. عامل‌های نصب‌شده را تشخیص می‌دهد و اجازه می‌دهد آن‌هایی را که استفاده می‌کنید انتخاب کنید.
+2. ابزارها (codebase-memory-mcp، graphify، semble، rtk، agent-browser) را نصب و کد شما را ایندکس می‌کند.
+3. سرورهای MCP را در پیکربندی MCP عامل‌ها ثبت می‌کند.
+4. فایل‌های قوانینی را که هر عامل می‌خواند می‌نویسد (بخش «عامل‌های پشتیبانی‌شده»).
+5. نصب را در `.ai-stack/manifest.json` ثبت و `synora verify` را اجرا می‌کند.
+
+بعد از آن **پنل MCP عامل را دوباره بارگذاری کنید** (Cursor: Settings → MCP، Claude Code: ‏`/mcp`) تا سرورهای جدید ظاهر شوند.
+
+به [uv](https://docs.astral.sh/uv/) و Python 3.10+ نیاز دارد؛ agent-browser و hookهای Claude Code به Node.js 18+ هم نیاز دارند.
+
+### دستورها
+
+| دستور | کار |
+|-------|-----|
+| `synora bootstrap` | ابزارها را نصب و عامل‌ها را پیکربندی می‌کند |
+| `synora upgrade` | ابزارها را به آخرین نسخه می‌برد و پیکربندی را تازه می‌کند |
+| `synora verify` | ابزارها، سرورهای MCP، قوانین و manifest را بررسی می‌کند |
+| `synora detect` | عامل‌های موجود روی این دستگاه را فهرست می‌کند |
+| `synora mcp-health` | هر سرور MCP را اجرا و handshake مربوط به initialize را انجام می‌دهد |
+| `synora skills-check` | کامل بودن فایل‌های قوانین/سیاست را بررسی می‌کند |
+| `synora claude-init` | فقط پوشه `.claude/` مربوط به Claude Code را (دوباره) می‌نویسد |
+
+گزینه‌های پرکاربرد `bootstrap`:
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora detect
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora verify
+synora bootstrap --agents cursor,claude-code   # رد کردن انتخابگر؛ شناسه‌ها در جدول زیر، "all" = همه عامل‌های شناسایی‌شده
+synora bootstrap --no-interactive              # CI / اسکریپت
+synora bootstrap --skip-tools                  # فقط پیکربندی، بدون نصب ابزار
+synora bootstrap --dry-run                     # فقط نمایش برنامه، بدون نوشتن
+synora bootstrap --globals                     # یادداشت‌های سطح کاربر (~/.claude، ~/.codex، ~/.gemini) را هم برای عامل‌هایتان بنویس
 ```
 
-نیاز: [uv](https://docs.astral.sh/uv/) و Python 3.10+.
+ترجیح می‌دهید عامل خودتان این کار را بکند؟ [INSTALL.md](INSTALL.md) را در عامل باز کنید و بگویید: **«طبق INSTALL.md این workspace را راه‌اندازی کن.»** همان مراحل را انجام می‌دهد و در جلسه‌های بعدی به‌جای نصب دوباره، manifest را می‌خواند.
 
-### نصب دستی (راه‌اندازی عامل)
+## عامل‌های پشتیبانی‌شده
 
-1. [INSTALL.md](INSTALL.md) را در عامل AI باز کنید.
-2. بگویید: **«Follow INSTALL.md and bootstrap this workspace.»**
-3. عامل فازهای A–18 را یک‌بار اجرا می‌کند.
-4. جلسات بعدی از manifest **فعال** می‌شوند بدون نصب مجدد.
+عامل‌هایی را که استفاده می‌کنید انتخاب کنید؛ Synora فایل‌هایی را که هر کدام می‌خواند می‌نویسد. شناسه‌های جدول همان مقادیر `--agents` هستند.
+
+| عامل (شناسه) | قوانین / سیاست | سرورهای MCP |
+|--------------|-----------------|--------------|
+| Cursor ‏(`cursor`) | `.cursor/rules/*.mdc` | `.cursor/mcp.json` |
+| Claude Code ‏(`claude-code`) | `CLAUDE.md` + `.claude/` | `.mcp.json` |
+| Codex CLI ‏(`codex`) | `AGENTS.md` | `~/.codex/config.toml` |
+| Gemini CLI ‏(`gemini`) | `GEMINI.md` | `.gemini/settings.json` |
+| GitHub Copilot ‏(`copilot`) | `.github/copilot-instructions.md` | `.vscode/mcp.json` |
+| Antigravity ‏(`antigravity`) | `AGENTS.md` | `.ai-stack/mcp.antigravity.json` |
+| Windsurf ‏(`windsurf`) | `.windsurf/rules/*.md` | `~/.codeium/windsurf/mcp_config.json` |
+| Cline / Roo ‏(`cline`) | `.clinerules` | — |
+
+نکته‌ها:
+
+- مسیرهای شروع‌شده با `~` فایل سطح کاربر هستند، چون آن عامل پیکربندی MCP در سطح پروژه ندارد.
+- سرورهای MCP بر اساس نام در فایل موجود ادغام می‌شوند؛ سرورهایی که خودتان اضافه کرده‌اید می‌مانند.
+- هر پروژه `.ai-stack/manifest.json`، `ai-stack-orchestrator.js` و چند ورودی در `.gitignore` / `.sembleignore` / `.env.example` هم می‌گیرد.
+- برای افزودن عامل در آینده، `bootstrap --agents` را با فهرست جدید دوباره اجرا کنید.
 
 ## نحوه کار
 
-Synora دو جریان دارد: **bootstrap** (یک‌بار برای هر پروژه) و **چرخه حیات درخواست** (هر درخواست).
-
-### جریان نصب bootstrap
+### نصب
 
 ```mermaid
 flowchart TB
-  start["synora bootstrap"] --> detect["Detect agents on device"]
+  start["synora bootstrap"] --> detect["Detect agent CLIs"]
   detect --> pick["Pick agents (or --agents)"]
-  pick --> p2["Phase 2: scaffold (no agent dirs)"]
-  p2 --> p37["Phase 3-7: codebase-memory-mcp, graphify, semble, rtk, agent-browser"]
-  p37 --> p9["Phase 9: MCP into the selected agents' configs only"]
-  p9 --> p10["Phase 10-12: policy / rules for the selected agents only"]
-  p10 --> p13["Phase 13-14: orchestrator"]
-  p13 --> p18["Phase 18: manifest.json"]
+  pick --> tools["Install tools: codebase-memory-mcp, graphify, semble, rtk, agent-browser"]
+  tools --> index["Index code and build graphs"]
+  index --> mcp["Register MCP servers in each agent's config"]
+  mcp --> rules["Write rules / policy for each agent"]
+  rules --> manifest["Write manifest, then verify"]
 ```
 
-### چرخه حیات درخواست (Prompt Master)
+اجرای دوباره بی‌خطر است: بلوک‌های مدیریت‌شده (نشانگر `AI-STACK v4`) در جا جایگزین می‌شوند و ورودی‌های MCP بر اساس نام ادغام می‌شوند، پس اجرای دوم به‌روز می‌کند و تکراری نمی‌سازد.
+
+### عامل چگونه با Synora کار می‌کند (Prompt Master)
+
+هر درخواست از یک چرخه ثابت می‌گذرد:
 
 ```mermaid
 flowchart LR
@@ -80,164 +127,151 @@ flowchart LR
   validating --> premortem["final Pre-mortem: Critical/High block"] --> completed
 ```
 
-- **Prompt Master** هر درخواست را دسته‌بندی، بررسی و به یک پرامپت پالایش‌شده تبدیل می‌کند، پیش‌نمایش نشان می‌دهد و بعد اجرا می‌کند. اگر درخواست روشن باشد خودکار ادامه می‌دهد، در ابهام اساسی می‌پرسد و برای کارهای مخرب تأیید می‌گیرد. در Claude Code با hookها اجباری می‌شود؛ در بقیه یک قاعده است که عامل از آن پیروی می‌کند.
-- **ابزارهای زمینه** (codebase-memory، graphify، semble، rtk) در صورت نیاز استفاده می‌شوند، نه به‌صورت خط لوله همیشه‌روشن.
-- **Grill Me** فقط برای کارهای پیچیده است. **Pre-mortem** یک‌بار در پایان اجرا می‌شود؛ یافته‌های Critical/High مانع تکمیل می‌شوند، Medium ثبت می‌شود و Informational فقط گزارش می‌شود.
-- **تست UI** فقط با [agent-browser](https://github.com/vercel-labs/agent-browser) انجام می‌شود — بدون Playwright و بدون جایگزین پنهان. آنچه قابل بررسی نباشد به سند تست دستی تبدیل می‌شود (`Status: PENDING` یعنی تمام‌نشده).
+1. **دسته‌بندی** درخواست (نوع، پیچیدگی، ریسک، و اینکه UI را لمس می‌کند یا نه).
+2. **بررسی** کدبیس با ابزارهای زیر و جست‌وجوی کد موجود برای استفاده دوباره.
+3. **پالایش** درخواست به یک پرامپت دقیق و **پیش‌نمایش** طرح.
+4. **اجرا.** اگر درخواست روشن باشد عامل خودش ادامه می‌دهد؛ در ابهام اساسی می‌پرسد و پیش از کارهای مخرب برای تأیید می‌ایستد.
+5. **اعتبارسنجی** با تست، lint، بررسی نوع و build پروژه، و با agent-browser برای کارهای UI.
+6. **Pre-mortem** یک‌بار در پایان: ریسک‌های Critical/High مانع تکمیل می‌شوند، Medium ثبت می‌شود و Informational فقط گزارش می‌شود.
 
-## محتوای پشته
+Grill Me (مرور طرح با پرسش‌های یکی‌یکی) فقط برای کارهای پیچیده است. UI با [agent-browser](https://github.com/vercel-labs/agent-browser) تست می‌شود؛ هر چیزی که نتواند بررسی کند به یک سند تست دستی در `.synora/manual-tests/` با `Status: PENDING` تبدیل می‌شود و «در انتظار» یعنی «انجام‌نشده».
 
-| ابزار | نوع | نقش |
-|-------|-----|-----|
-| [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | سرور MCP | گراف دانش پایدار، ~۱۲۰× توکن کمتر نسبت به grep/read |
-| [graphify](https://github.com/safishamsi/graphify) | CLI | گراف دانش دامنه‌ای برای هر ریشه منبع |
-| [semble](https://github.com/MinishLab/semble) | سرور MCP | جستجوی معنایی کد (~۹۸٪ توکن کمتر) |
-| [rtk](https://github.com/rtk-ai/rtk) | CLI | پروکسی کاهش توکن (۶۰–۹۰٪ صرفه‌جویی) |
-| [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | خودکارسازی مرورگر واقعی |
-| [prompt-master](https://github.com/nidhinjs/prompt-master) | قانون رفتاری | طبقه‌بندی وظیفه قبل از اجرا (۹ حالت) |
-| [ponytail](https://github.com/DietrichGebert/ponytail) | قانون رفتاری | نردبان کد توسعه‌دهنده ارشد تنبل (~۵۴٪ کد کمتر، همیشه فعال) |
-| [caveman ultra](https://github.com/JuliusBrussee/caveman) | قانون رفتاری | خروجی حداقلی (~۶۵٪ کاهش توکن) |
-| [grill-me](https://github.com/bradford-marais/grill-me) | قانون رفتاری | آزمون استرس طرح (یک سؤال در هر بار) |
-| [pre-mortem](https://github.com/AndyShaman/premortem) | قانون رفتاری | تحلیل ریسک با فرض شکست (ببر / فیل) |
+در Claude Code این مراحل با hook اجباری می‌شوند. در عامل‌های دیگر قوانینی هستند که عامل از آن‌ها پیروی می‌کند.
 
-قوانین رفتاری در فایل قوانین/سیاست هر عامل انتخاب‌شده نوشته می‌شوند. Synora مهارت‌های بالادستی را سازگار می‌کند — [سپاس ویژه](#سپاس-ویژه).
+## جعبه‌ابزار
 
-## نصب بر اساس عامل
+| ابزار | نوع | کاربرد |
+|-------|-----|--------|
+| [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | سرور MCP | گراف دانش پایدار کد: «چه کسی X را صدا می‌زند»، معماری، کد مرده |
+| [graphify](https://github.com/safishamsi/graphify) | CLI + MCP | گراف دانش برای هر پوشه که عامل می‌تواند از آن پرس‌وجو کند |
+| [semble](https://github.com/MinishLab/semble) | سرور MCP | جستجوی معنایی کد که دقیقاً همان قطعه را برمی‌گرداند |
+| [rtk](https://github.com/rtk-ai/rtk) | CLI | خروجی شلوغ دستورها را قبل از رسیدن به عامل فشرده می‌کند |
+| [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | اتوماسیون مرورگر واقعی برای تست UI |
+| [prompt-master](https://github.com/nidhinjs/prompt-master) | قانون | پایه چرخه درخواست بالا |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | قانون | عادت کمترین کد: اول استفاده دوباره، فقط آنچه لازم است |
+| [caveman ultra](https://github.com/JuliusBrussee/caveman) | قانون | پاسخ‌های کوتاه و مستقیم |
+| [grill-me](https://github.com/bradford-marais/grill-me) | قانون | محک زدن طرح با پرسش‌های یکی‌یکی |
+| [pre-mortem](https://github.com/AndyShaman/premortem) | قانون | پیش از پایان بپرسد «این چطور شکست می‌خورد؟» |
 
-هر عامل **دقیقاً** همین فایل‌ها را می‌گیرد و چیز دیگری نه (`synora/surfaces.py` تنها منبع حقیقت است):
+عامل ابزارهای زمینه را وقتی کار لازم داشته باشد استفاده می‌کند؛ روی هر درخواست اجرا نمی‌شوند. [سپاس ویژه](#سپاس-ویژه) را ببینید.
 
-| عامل | سیاست / قوانین | سرورهای MCP |
-|------|-----------------|--------------|
-| Cursor | `.cursor/rules/*.mdc` | `.cursor/mcp.json` |
-| Claude Code | `CLAUDE.md` + `.claude/` | `.mcp.json` |
-| Codex CLI | `AGENTS.md` | `~/.codex/config.toml` |
-| Gemini CLI | `GEMINI.md` | `.gemini/settings.json` |
-| GitHub Copilot | `.github/copilot-instructions.md` | `.vscode/mcp.json` |
-| Antigravity | `AGENTS.md` | `.ai-stack/mcp.antigravity.json` |
-| Windsurf | `.windsurf/rules/*.md` | `~/.codeium/windsurf/mcp_config.json` |
-| Cline / Roo | `.clinerules` | — |
-
-همیشه نوشته می‌شود (مستقل از عامل): `.ai-stack/manifest.json`، `ai-stack-orchestrator.js` و ورودی‌های `.gitignore` / `.sembleignore` / `.env.example`.
+## ارتقا
 
 ```bash
-synora bootstrap --agents cursor
-synora bootstrap --agents cursor,claude-code
+synora upgrade
 ```
 
-- سرورهای MCP (`codebase-memory`، `semble`، `graphify`) بر اساس کلید در این پیکربندی‌ها ادغام می‌شوند و سرورهای دیگر شما حفظ می‌شوند.
-- اجرای دوباره با انتخاب متفاوت، فایل‌های نوشته‌شده قبلی را حذف نمی‌کند.
-- `--globals` فقط برای عامل‌های انتخاب‌شده اشاره‌گر سطح کاربر می‌نویسد.
+`synora upgrade` برای هر ابزار نصب‌شده نسخه فعلی را با آخرین نسخه بالادست مقایسه می‌کند، عقب‌مانده‌ها را ارتقا می‌دهد و آن‌هایی را که دیگر اجرا نمی‌شوند (مثلاً محیط خراب `uv tool`) تعمیر می‌کند. سپس ثبت MCP و قوانین عامل‌های انتخابی شما را تازه می‌کند و نسخه‌های جدید را در manifest می‌نویسد.
 
-## ارتقای پشته
+| ابزار | آخرین نسخه از | روش ارتقا |
+|-------|----------------|-----------|
+| codebase-memory-mcp | GitHub releases، PyPI | `uv tool upgrade` (یا نصب مجدد)؛ برای باینری بومی `install.sh` خودش |
+| graphify | PyPI ‏(`graphifyy`) | `uv tool upgrade` |
+| semble | PyPI | `uv tool upgrade` |
+| rtk | GitHub releases | اگر با cargo نصب شده `cargo install`، وگرنه `install.sh` یا npm |
+| agent-browser | npm | `agent-browser upgrade` و بعد `agent-browser install` |
 
 ```bash
-synora upgrade                     # detect -> upstream -> upgrade/repair -> re-sync selected agents
-synora upgrade --check             # report only; exit 1 if outdated/broken
-synora upgrade --install-missing
-synora upgrade --skip-configs
+synora upgrade --check            # فقط گزارش؛ اگر چیزی قدیمی یا خراب باشد کد خروج 1
+synora upgrade --install-missing  # ابزارهای نصب‌نشده را هم نصب کن
+synora upgrade --skip-configs     # ابزارها را ارتقا بده، فایل‌های عامل را دست نزن
 ```
 
-- فقط ابزارهای نصب‌شده بررسی می‌شوند؛ ابزاری که روی `PATH` هست اما کار نمی‌کند (مثلاً محیط خراب `uv tool`) **broken** گزارش و با نصب مجدد تعمیر می‌شود.
-- آفلاین یا محدودشده؟ بالادست `?` نشان داده می‌شود، ابزار دست‌نخورده می‌ماند و برنامه خراب نمی‌شود.
-- سپس ثبت MCP و سیاست/قوانین فقط برای **عامل‌های انتخاب‌شده** تازه می‌شود و نسخه ابزارها در manifest ثبت می‌شود.
-- نسخه خود Synora با تگ‌های Git مقایسه و با دستور `uvx` گزارش می‌شود؛ هرگز خودش را جایگزین نمی‌کند.
-- منبع نسخه‌ها: codebase-memory-mcp (GitHub/PyPI)، graphify و semble (PyPI)، rtk (GitHub)، agent-browser (npm).
+اگر شبکه در دسترس نباشد آخرین نسخه `?` نشان داده می‌شود و آن ابزار همان‌طور می‌ماند. خود Synora خودکار به‌روز نمی‌شود: وقتی تگ جدیدتری باشد، `upgrade` دستور `uvx` لازم برای اجرای آن را چاپ می‌کند.
 
-## Claude Code: ارکستراسیون اجباری
+## یکپارچگی با Claude Code
 
-`synora bootstrap --agents claude-code` (یا `synora claude-init`) پوشه `.claude/` را نصب می‌کند: hook برای ۷ رویداد، قوانین، ۶ زیرعامل و ۵ مهارت.
+انتخاب `claude-code` پوشه `.claude/` را نصب می‌کند: hook برای ۷ رویداد، قوانین، شش زیرعامل و پنج مهارت.
 
-- **hookها چرخه حیات را اجباری می‌کنند:** تا رسیدن به `executing` ویرایش و دستورهای تغییردهنده shell رد می‌شوند؛ دستورهای مخرب و `git push` ابتدا می‌پرسند؛ فریم‌ورک‌های قدیمی مرورگر رد می‌شوند.
-- **مدل هر عامل صریح است:** Opus برای architect/reviewer، Sonnet برای implementer/investigator/ui-tester، Haiku برای mechanic؛ `opusplan` استفاده نمی‌شود.
-- **همه زیرعامل‌ها سیاست را به ارث می‌برند** (تزریق خلاصه در `SubagentStart`).
-- **تکمیل به شواهد نیاز دارد:** دروازه‌های تست/lint/نوع/build/UI با `task.mjs gate` اجرا و ثبت می‌شوند؛ ویرایش پس از آخرین اجرا شواهد را باطل می‌کند.
-- **نگهبان حساب GitHub:** `requiredGithubAccount` را در `.claude/synora.config.json` تنظیم کنید؛ اگر حساب متفاوت باشد `git push` می‌پرسد.
-- hookها در خطای داخلی **fail-open** هستند (لاگ در `.claude/state/hook-errors.log`).
+- **دروازه چرخه حیات:** تا رسیدن کار به `executing`، ویرایش و دستورهای تغییردهنده shell مسدودند؛ دستورهای مخرب و راه‌دور (مثل `git push`) تأیید می‌خواهند؛ فریم‌ورک‌های قدیمی تست مرورگر رد می‌شوند.
+- **مدل به‌ازای هر نقش:** Opus برای architect و reviewer، Sonnet برای implementer، investigator و ui-tester، Haiku برای ویرایش‌های مکانیکی. کارهای مستقل موازی و کارهای وابسته پشت‌سرهم اجرا می‌شوند.
+- **زیرعامل‌ها از همین قوانین پیروی می‌کنند** (هنگام شروع هر کدام یک خلاصه کوتاه سیاست تزریق می‌شود).
+- **شواهد پیش از «تمام شد»:** تست، lint، نوع، build و بررسی UI با `task.mjs gate` اجرا و ثبت می‌شوند. ویرایش پس از آخرین اجرا، آن شواهد را کهنه می‌کند.
+- **بررسی حساب GitHub:** `requiredGithubAccount` را در `.claude/synora.config.json` بگذارید؛ اگر با حساب دیگری وارد شده باشید `git push` تأیید می‌خواهد.
+- **نگهبان merge:** `node .claude/synora/guard.mjs` تا وقتی یک تست دستی لازم `APPROVED` نشده یا در سند pre-mortem یافته Critical/High باز هست با کد غیرصفر خارج می‌شود. آن را در CI اجرا کنید.
 
-دستورهای دروازه را در `.claude/synora.config.json` تنظیم کنید؛ Synora آن را بازنویسی نمی‌کند.
+دستورهای دروازه در `.claude/synora.config.json` هستند؛ Synora فقط یک‌بار آن را می‌سازد و هرگز بازنویسی نمی‌کند. اگر خود hook خراب شود، اجازه عبور می‌دهد (خطا در `.claude/state/hook-errors.log` ثبت می‌شود) تا باگ Synora شما را از جلسه بیرون نیندازد.
 
-## گزینه‌های پیشرفته نصب
-
-**کلون سپس راه‌اندازی:**
+## روش‌های دیگر نصب
 
 ```bash
+# کلون کنید و INSTALL.md را در عامل باز کنید
 git clone git@github-hossein:hossein-mohseni/synora.git
-cd synora
-```
 
-**دریافت INSTALL.md بدون کلون:**
-
-```bash
+# یا فقط INSTALL.md را در یک نسخه مشخص بگیرید
 curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTALL.md -o INSTALL.md
 ```
 
-## نسخه‌گذاری و انتشار
+## نسخه‌گذاری
 
-Synora از **برچسب‌های Git معنایی** هم‌تراز با **نسخه پشته** در `.ai-stack/manifest.json` استفاده می‌کند.
+تگ‌های Git از semver پیروی می‌کنند و با نسخه پشته در `.ai-stack/manifest.json` متناظرند.
 
-| برچسب مخزن | نسخه پشته | معنی |
-|------------|-----------|------|
-| `v4.2.0` | `4.2` | فعلی — نصب محدود به عامل‌های انتخاب‌شده، `synora upgrade`، چرخه Prompt Master، اجبار با hook در Claude؛ ابزار فشرده‌سازی زمینه حذف شد |
+| تگ مخزن | پشته | نکات |
+|---------|------|------|
+| `v4.2.0` | `4.2` | نصب به‌ازای عامل، `synora upgrade`، چرخه درخواست، hookهای Claude Code؛ ابزار فشرده‌سازی زمینه حذف شد |
 | `v4.1.3` | `4.1` | MCP health، skills-check، ponytail، لینک همه ابزارها |
 | `v4.1.2` | `4.1` | انتخابگر ACLI و پولیش پشته |
 | `v4.1.0` | `4.1` | نصب خودکار CLI با uv |
-| `v4.0.0` | `4.0` | مستندات و نصب‌کننده عمومی اول |
 
-تاریخچه انتشار: [CHANGELOG.fa.md](CHANGELOG.fa.md).
+جزئیات در [CHANGELOG.fa.md](CHANGELOG.fa.md).
 
 ## پیش‌نیازها
 
-| نیاز | استفاده |
-|------|---------|
-| **git** | کلون، manifest، کشف workspace |
-| **Node.js 18+** و **npm** | rtk، agent-browser |
-| **Python 3.10+** | codebase-memory-mcp، graphify، semble |
-| **uv** (پیشنهادی) یا **pipx** | نصب ابزارهای Python |
+| نیازمندی | برای |
+|----------|------|
+| Python 3.10+ و **uv** (یا pipx) | اجرای `synora`؛ نصب codebase-memory-mcp، graphify، semble |
+| **git** | کشف workspace |
+| Node.js 18+ و npm | agent-browser، مسیر npm برای rtk، hookهای Claude Code |
 
-## تأیید نصب
-
-```bash
-cat .ai-stack/manifest.json | grep '"version"'
-codebase-memory-mcp --version
-graphify --version
-rtk --version
-synora verify
-```
-
-فاز ۱۷ در [INSTALL.md](INSTALL.md) چک‌لیست کامل را خودکار اجرا می‌کند.
+`$HOME/.local/bin` به PATH پردازه‌های فرزند اضافه می‌شود، و اگر `~/.bashrc` / `~/.zshrc` وجود داشته باشند در آن‌ها هم.
 
 ## عیب‌یابی
 
 | مشکل | راه‌حل |
 |------|--------|
-| نصب مجدد هر جلسه | `.ai-stack/manifest.json` — `"version"` باید `"4.2"` باشد |
-| سرورهای MCP تکراری | راه‌اندازی مجدد؛ ادغام با کلید |
-| graphify OOM | بازگشت خودکار به `--no-cluster` |
-| semble بدون `index` | `semble search . --top-k 1` |
-| ابزار در PATH نیست | `$HOME/.local/bin` را به shell اضافه کنید |
+| ابزاری `broken` نشان داده می‌شود | `synora upgrade` را اجرا کنید؛ محیط خراب `uv tool` را دوباره نصب می‌کند |
+| سرورهای MCP در عامل دیده نمی‌شوند | پنل MCP عامل را دوباره بارگذاری کنید؛ `synora mcp-health` را اجرا کنید |
+| ابزار پیدا نمی‌شود | مطمئن شوید `$HOME/.local/bin` در PATH است و ترمینال را دوباره باز کنید |
+| عامل هر جلسه دوباره نصب می‌کند | در `.ai-stack/manifest.json` باید `"version": "4.2"` باشد |
+| graphify روی مخزن بزرگ حافظه کم می‌آورد | نصب‌کننده خودکار با `--no-cluster` دوباره تلاش می‌کند |
+| semble دستور `index` ندارد | با `semble search . --top-k 1` گرم کنید |
+| pip روی Python سیستم مسدود است | نصب‌کننده به ترتیب `uv`، `pipx` و `pip --break-system-packages` را امتحان می‌کند |
 
 ## پرسش‌های متداول
 
-**اجرای دوباره INSTALL.md امن است؟** بله — Synora توانی است: بررسی manifest، جایگزینی بلوک مدیریت‌شده و ادغام MCP بر اساس کلید از تکرار جلوگیری می‌کنند.
+**اجرای دوباره bootstrap بی‌خطر است؟**
+بله. بلوک‌های مدیریت‌شده در جا جایگزین و ورودی‌های MCP بر اساس نام ادغام می‌شوند؛ چیزی تکراری نمی‌شود.
 
-**چند عامل روی یک مخزن؟** بله — چند عامل انتخاب کنید (`--agents cursor,claude-code`)؛ هر کدام فایل‌ها و پیکربندی MCP خودش را می‌گیرد و ابزارهای مشترک یک‌بار نصب می‌شوند. عامل‌های انتخاب‌نشده دست‌نخورده می‌مانند.
+**می‌توانم چند عامل را روی یک مخزن داشته باشم؟**
+بله: `--agents cursor,claude-code`. ابزارها یک‌بار نصب می‌شوند و هر عامل فایل‌های خودش را می‌گیرد.
 
-**ارتقای ابزارها؟** `synora upgrade` را اجرا کنید (بخش «ارتقای پشته»).
+**بعداً چطور عامل اضافه یا عوض کنم؟**
+`synora bootstrap --agents <فهرست جدید>` را دوباره اجرا کنید. فایل‌های نوشته‌شده قبلی حذف نمی‌شوند.
 
-**آیا همه ابزارها لازم‌اند؟** اگر rtk نباشد به دستورهای ساده برمی‌گردد. سرورهای MCP یعنی codebase-memory و semble هسته هستند.
+**چطور ارتقا بدهم؟**
+`synora upgrade`. برای رفتن به نسخه جدیدتر Synora آن را با `uvx --from git+https://github.com/hossein-mohseni/synora@<tag> synora upgrade` اجرا کنید.
+
+**از 4.1 می‌آیید؟**
+ابزار فشرده‌سازی زمینه حذف شد و ورودی‌های MCP آن از فایل‌هایی که Synora مدیریت می‌کند پاک می‌شود. فایل‌های عامل اکنون فقط برای عامل‌هایی که انتخاب می‌کنید نوشته می‌شوند و `.ai-stack/rules` و `.github/instructions` دیگر ساخته نمی‌شوند. یک‌بار `synora bootstrap --agents <ids>` را اجرا کنید.
+
+**همه ابزارها لازم‌اند؟**
+codebase-memory و semble هسته‌اند. rtk اختیاری است؛ بدون آن دستورها فقط بدون فیلتر اجرا می‌شوند.
 
 ## ساختار پروژه
 
 ```
 synora/
-├── README.md / README.zh.md / README.fa.md / README.ar.md
-├── INSTALL.md
-├── CHANGELOG.md / CHANGELOG.fa.md / …
-├── LICENSE
-└── .ai-stack/
+├── INSTALL.md            نسخه قابل‌اجرا توسط عامل از bootstrap
+├── pyproject.toml        بسته Python (CLI به نام synora)
+├── synora/               CLI: bootstrap، verify، upgrade، نگاشت فایل هر عامل (surfaces.py)
+│   └── payload/claude/   آنچه به .claude/ کپی می‌شود (hook، قوانین، زیرعامل‌ها، مهارت‌ها)
+├── tests/                تست‌های واحد و بررسی UI با agent-browser
+├── .github/              CI، گردش‌کار merge-guard، ruleset و CODEOWNERS
+├── README*.md، CHANGELOG*.md
+└── LICENSE
 ```
 
-پس از bootstrap فقط فایل‌های عامل‌های انتخاب‌شده ساخته می‌شوند (بخش «نصب بر اساس عامل»).
+در پروژه خودتان، Synora پوشه `.ai-stack/` (manifest، کش) و فایل‌های فهرست‌شده در «عامل‌های پشتیبانی‌شده» را اضافه می‌کند.
 
 ## سپاس ویژه
 
