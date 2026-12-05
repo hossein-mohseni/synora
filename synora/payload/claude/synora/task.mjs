@@ -15,7 +15,11 @@ const root = projectDir();
 const argv = process.argv.slice(2);
 const cmd = argv[0];
 const sep = argv.indexOf("--");
-const tailCmd = sep >= 0 ? argv.slice(sep + 1).join(" ") : "";
+// One arg = a shell string, used as-is. Several args = an argv: quote each so `python -c "print('ok')"` survives the shell.
+const quoteArg = (a) => /^[\w@%+=:,./\\-]+$/.test(a) ? a
+  : process.platform === "win32" ? `"${a.replace(/"/g, '\\"')}"` : `'${a.replace(/'/g, `'\\''`)}'`;
+const tailArgs = sep >= 0 ? argv.slice(sep + 1) : [];
+const tailCmd = tailArgs.length === 1 ? tailArgs[0] : tailArgs.map(quoteArg).join(" ");
 const args = sep >= 0 ? argv.slice(1, sep) : argv.slice(1);
 
 function parse(list) {
