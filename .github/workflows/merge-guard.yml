@@ -1,33 +1,49 @@
 name: merge-guard
 
+# pull_request: runs when code is pushed (and waits for CI to finish).
+# pull_request_review: re-evaluates when an approval is submitted or dismissed, so a late approval can turn the check green.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted, dismissed]
 
 permissions:
   contents: read
+  pull-requests: read
+  checks: read
+
+concurrency:
+  group: merge-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   merge-guard:
     name: merge-guard
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
-      # Guard CODE comes from the base branch so a PR cannot weaken its own gate;
-      # guard DATA (.synora/**) comes from the PR head.
+      # Guard CODE and POLICY (approvers, required checks) come from the base branch so a PR cannot weaken its own
+      # gate; guard DATA (.synora/**) comes from the PR head.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           path: head
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Run guard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           guard=base/synora/payload/claude/synora/guard.mjs
-          # ponytail: first PR that introduces the guard has no base copy, so it falls back to the
-          # head copy; upgrade path = CODEOWNERS review on this file (see .github/CODEOWNERS).
+          policy=base/.github/synora-approvers.json
+          # ponytail: the PR that introduces the guard/policy has no base copy, so it falls back to the head copy;
+          # upgrade path = CODEOWNERS + required review on these files (see .github/CODEOWNERS).
           [ -f "$guard" ] || { echo "::notice::guard not on base branch yet; using PR head copy"; guard=head/synora/payload/claude/synora/guard.mjs; }
-          node "$guard" head
+          [ -f "$policy" ] || { echo "::notice::policy not on base branch yet; using PR head copy"; policy=head/.github/synora-approvers.json; }
+          node "$guard" head --base base --policy "$policy" --wait 1500

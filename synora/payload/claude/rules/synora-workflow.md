@@ -22,7 +22,7 @@ Workers escalate (`ESCALATE: <why>`); orchestrator decides. Do trivial edits you
 Decompose into workstreams; `task.mjs schedule <file.json>` packs waves by dependencies, file conflicts and token budget. Parallelise independent streams; keep dependent ones sequential; never two agents on the same file.
 
 ## Quality gates (evidence only)
-`task.mjs gates` runs configured test/lint/typecheck/build (`.claude/synora.config.json` or auto-detected); UI changes also require the `ui` gate via agent-browser (skill `synora-ui-test`). Evidence goes stale when files change afterwards. A gate may be waived only by the user (`waive` asks for approval).
+`task.mjs gates` runs configured test/lint/typecheck/build (`.claude/synora.config.json` or auto-detected); UI changes also require the `ui` gate via agent-browser (skill `synora-ui-test`). What changed is detected from the working tree vs a baseline taken at task start (any tool: Edit, Bash, Python), so a shell edit owes the same gates. Evidence goes stale when files change afterwards. A gate may be waived only by the user (`waive` asks for approval). Shell before `executing` is read-only only.
 
 ## Final pre-mortem (end of lifecycle, after gates pass)
 Spawn `synora-reviewer` on the real diff + `task.mjs report`; record with `premortem add|resolve`, then `premortem finalize` (writes `.synora/quality/premortem-<id>.md`, commit it). Critical/High block `advance completed` until resolved in scope or dispositioned by the user (`--by user`). Medium: record + report. Info: report. See skill `synora-premortem`.

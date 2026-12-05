@@ -20,7 +20,13 @@ const HIGH_RISK =
 const MED_RISK =
   /\b(auth\w*|security|database|schema|migration|permissions?|ci\/cd|deploy\w*|public api|breaking)\b/i;
 const UI =
-  /\b(ui|ux|page|component|button|form|css|layout|responsive|screen|browser|frontend|html|tsx|jsx|modal|navbar|dialog|dashboard|widget)\b/i;
+  /\b(ui|ux|page|component|button|form|css|scss|layout|responsive|screen|browser|frontend|html|tsx|jsx|modal|navbar|sidebar|footer|dialog|dashboard|widget|colou?rs?|styles?|styling|theme|font|padding|icon|tailwind|svelte|vue|animation|tooltip|dropdown|toast|viewport)\b/i;
+// Does the request ask for a change? Separate from category: "make the button blue" is GENERAL but changes state.
+const MODIFY =
+  /\b(change|make|set|adjust|tweak|move|resize|align|restyle|recolou?r|redesign|rework|swap|hide|show|center|centre|fix|add|build|implement|create|update|remove|replace|refactor|rename|migrate|enhance|improve|integrate|upgrade|install|enable|disable|convert|rewrite|modify|edit|delete|apply|turn|increase|decrease|reduce|polish)\b/i;
+const QUESTION_START =
+  /^\s*(explain|what|why|how|which|where|who|when|describe|list|summari[sz]e|review|audit|assess|analy[sz]e|investigate|compare|is|are|does|can you (explain|tell|describe|show)|tell me)\b/i;
+const THEN_ACT = /\b(and|then|also|please)\s+(fix|change|make|update|add|implement|apply|adjust|refactor|remove|replace)\b/i;
 const AMBIGUOUS = /\b(somehow|maybe|not sure|or something|whatever|figure out|best way|tbd)\b/i;
 const ACK = /^(yes|yep|y|no|nope|ok|okay|go|go ahead|proceed|continue|approved?|do it|sure|confirmed?|stop|cancel)\b[\s.!,]*/i;
 
@@ -51,12 +57,17 @@ export function classify(prompt) {
   const risk = HIGH_RISK.test(text) ? "high" : MED_RISK.test(text) ? "medium" : "low";
   const ui = UI.test(text);
   const ambiguous = AMBIGUOUS.test(text);
+  // research-only: a question/review that does not also ask for the change
+  const researchOnly = QUESTION_START.test(text) && !THEN_ACT.test(text);
+  const modifies = MODIFY.test(text) && !researchOnly;
   return {
     category: cat,
     complexity,
     risk,
     ui,
-    mutating: MUTATING.has(cat),
+    // kept separate: category / changes repo state (mutating) / changes UI (uiChange) -> UI validation required
+    mutating: MUTATING.has(cat) || modifies,
+    uiChange: ui && modifies,
     investigate: complexity !== "trivial" && cat !== "GENERAL" && cat !== "GRILL",
     // Grill Me policy: complex tasks, or moderate tasks with real ambiguity. Never trivial/simple.
     grill: complexity === "complex" || (ambiguous && complexity === "moderate"),
@@ -68,7 +79,10 @@ export function raise(cls, patch) {
   const out = { ...cls };
   if (patch.complexity && LEVELS.indexOf(patch.complexity) > LEVELS.indexOf(cls.complexity)) out.complexity = patch.complexity;
   if (patch.risk && ["low", "medium", "high"].indexOf(patch.risk) > ["low", "medium", "high"].indexOf(cls.risk)) out.risk = patch.risk;
-  if (patch.ui) out.ui = true;
+  if (patch.ui) {
+    out.ui = true;
+    out.uiChange = true;
+  }
   if (patch.grill) out.grill = true;
   if (out.complexity === "complex") out.grill = true;
   return out;

@@ -17,6 +17,30 @@ Synora 的所有重要变更均记录于此。
 
 ## [未发布]
 
+## [4.2.1] - 2026-12-05
+
+### 修复
+
+- 通过 Bash/Python/shell 修改文件可绕过完成关卡：现在以任务开始时的基线对比工作区（git 或文件哈希）来检测变更，与所用工具无关；任务开始前已有的改动不计入该任务；删除、重命名、生成文件都会计入；无法验证时关卡仍然必需
+- 命令豁免曾用 `/task\.mjs|agent-browser/` 做子串匹配：改为分词器加逐段白名单；`executing` 之前只允许只读命令，`task.mjs` 按解析后的路径识别，`agent-browser` 按裸可执行文件名识别
+- UI 关卡证据可用一行注释和一张 PNG 伪造：`gate ui` 现在记录真实的 `agent-browser` 调用（退出码、截图路径/哈希/时间），要求本次运行中有 open、snapshot、断言和由 agent-browser 拍摄的有效且未改动的截图，并把证据绑定到任务与运行
+- agent-browser 不可用时 UI 关卡保持未解决并生成手动测试文档，不做任何回退
+- UI 工作可能跳过 UI 关卡：category、是否改变仓库状态、是否改变 UI、是否需要 UI 验证现已分离；UI 文件一律需要 `ui` 关卡
+- 新提示会删除上一个任务的证据，且各会话共用一个状态目录：状态现按任务和会话隔离，未完成任务被标记为 superseded 而不是被覆盖；旧状态只复制不删除
+- `opusplan` 曾被按子串当作 Opus：现仅精确匹配别名/id，`opusplan` 报告为混合模式，未知/缺失的元数据给出可见提示
+- 并发的 `premortem add` 可能丢失记录：读-改-写现已加锁
+- 加载失败的 hook 会以非零退出（属于非阻塞错误）：`hook.mjs` 现为启动器，`UserPromptSubmit`、`PreToolUse`、`Stop` 默认拒绝；状态目录不可写时拒绝修改
+
+### 新增
+
+- 按任务隔离的状态，以及 `task.mjs list|adopt|archive|model|doctor|override`；仅用户授权的 `waive` 与 `override` 会写入每份报告
+- 合并守卫验证：授权审批人对确切 head 提交的 GitHub 评审、该提交上必需的 CI check run、未解决的 Critical/High pre-mortem；`merge-guard.yml` 在评审事件上重新运行，策略取自基础分支（`.github/synora-approvers.json`）
+- 回归测试：变更检测、shell 策略、UI 关卡、分类、状态、模型、失败策略、合并守卫、工作流一致性
+
+### 变更
+
+- `.github/rulesets/main.json` 中 `require_last_push_approval` 改为 `true`（仍需所有者在 GitHub 上导入 ruleset）
+
 ## [4.2.0] - 2026-12-05
 
 ### 新增

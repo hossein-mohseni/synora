@@ -7,7 +7,7 @@
 **English** · [中文](README.zh.md) · [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.2.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.0)
+[![Release](https://img.shields.io/badge/release-v4.2.1-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.1)
 [![Stack](https://img.shields.io/badge/stack-4.2-orange.svg)](INSTALL.md)
 
 <br /><br />
@@ -34,7 +34,7 @@ One command installs it, `synora upgrade` keeps it current, and re-running is al
 ## Quick start
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora bootstrap
 ```
 
 Run it in your project directory (or pass `--path <project>`). It will:
@@ -181,14 +181,38 @@ If the network is unreachable the latest version shows as `?` and that tool is l
 
 Selecting `claude-code` installs `.claude/` with hooks for 7 events, rules, six subagents and five skills.
 
-- **Lifecycle gate:** edits and state-changing shell commands are blocked until the task reaches `executing`; destructive and remote commands (for example `git push`) ask for approval; legacy browser test frameworks are denied.
+- **Lifecycle gate:** edits and shell commands that are not provably read-only are blocked until the task reaches `executing`. The shell check parses the command (`&&`, `;`, pipes, `$(...)`, redirects, comments) and every segment must be on an allow-list; a look-alike such as `git add x # task.mjs` or `rm -rf . && agent-browser open` is not exempt. Destructive and remote commands (for example `git push`) ask for approval; legacy browser test frameworks are denied.
 - **Models per role:** Opus for architect and reviewer, Sonnet for implementer, investigator and ui-tester, Haiku for mechanical edits. Independent work is run in parallel and dependent work in order.
 - **Subagents follow the same rules** (a short policy digest is injected when each one starts).
-- **Evidence before "done":** tests, lint, types, build and UI checks are run through `task.mjs gate` and recorded. Edits made after the last run make that evidence stale.
+- **Changes are detected, not reported:** a baseline of the working tree is taken when a task starts and compared at every decision (git status and HEAD, or a file-hash walk outside git). Edits made through Bash, Python or any other tool owe the same gates as the Edit tool; files that were already modified before the task are not attributed to it; deletions, renames and generated files count. If changes cannot be verified (too many files, git unreadable) a mutating task keeps its gates required.
+- **Evidence before "done":** tests, lint, types, build and UI checks are run through `task.mjs gate` and recorded against the task and the exact file changes. Edits made after the last run make that evidence stale.
+- **UI gate = real agent-browser runs:** while `gate ui` runs, every `agent-browser` call is recorded (arguments, exit code, screenshot path and hash). The gate passes only if agent-browser really ran and succeeded, `open`, `snapshot` and an assertion ran, and a valid, unmodified screenshot was taken by an agent-browser call. A comment, a hand-made PNG or another task's screenshot is not evidence. If agent-browser is unavailable the gate stays **unresolved** and a Manual Test Document is written; there is no Playwright fallback.
+- **Task-scoped state:** each task has its own directory in `.claude/state/tasks/<id>/` and each session its own pointer, so a new task or a second session never overwrites unfinished evidence. List with `task.mjs list`, resume with `task.mjs adopt <id> --session <sid>`, `task.mjs archive` moves (never deletes) completed tasks. v4.2.0 shared state is copied, not deleted, on first use.
+- **Model detection:** exact aliases and ids only (`opus`, `sonnet`, `haiku`, `claude-opus-…`). `opusplan` is reported as a hybrid (Opus only in plan mode, Sonnet while executing) with a pointer to the Opus `synora-architect` advisor; unknown or missing model metadata produces a visible diagnostic and routing continues. `task.mjs model` shows the history.
+- **Failure policy:** the three enforcement events (`UserPromptSubmit`, `PreToolUse`, `Stop`) fail **closed** if they cannot evaluate, including when the engine fails to load, and print how to recover. Diagnostics events fail open. Only you can authorise a bypass: `! node .claude/synora/task.mjs override --reason "…"` (this task only, shown in every report) or `SYNORA_HOOK_FAILURE=allow` in your own shell. `task.mjs doctor` checks state, logs and agent-browser.
 - **GitHub account check:** set `requiredGithubAccount` in `.claude/synora.config.json` and `git push` asks for confirmation if you are logged in as someone else.
-- **Merge guard:** `node .claude/synora/guard.mjs` exits non-zero while a required manual test is not `APPROVED` or a pre-mortem record has open Critical/High findings. Run it in CI.
 
-Gate commands live in `.claude/synora.config.json`; Synora creates it once and never overwrites it. If a hook itself crashes, it fails open (the error goes to `.claude/state/hook-errors.log`) so a Synora bug cannot lock you out of your session.
+Gate commands live in `.claude/synora.config.json`; Synora creates it once and never overwrites it.
+
+### Merge protection (this repository)
+
+`merge-guard.yml` runs on every push to a PR and again whenever a review is submitted or dismissed. It reads the approver list and the required checks from the **base** branch (`.github/synora-approvers.json`) and fails closed unless:
+
+- every required CI check (`test (3.10)`, `test (3.12)`, `ui`, `pre-commit`) is a completed GitHub Actions check run with conclusion `success` **on the PR head commit**;
+- no required manual test is pending or failed, and no pre-mortem record has an open Critical/High finding (resolved, or dispositioned by the user, which additionally needs approval);
+- where a manual test or a user disposition is involved, a GitHub review by a configured approver approved **that head commit** (a typed `Status: APPROVED` is not enough; stale, dismissed and other-commit approvals are ignored);
+- the PR does not delete or downgrade a blocking record that exists on the base branch.
+
+What you must configure on GitHub yourself (nothing here changes remote settings, and the files alone do not enforce anything):
+
+1. Create the ruleset from `.github/rulesets/main.json` (Settings → Rules → Rulesets → Import). It requires 1 approving review, code-owner review, approval of the last push, stale-review dismissal, conversation resolution, up-to-date branches, the four CI checks above plus `merge-guard`, and blocks force-push and deletion. It has no bypass actors.
+2. Keep `.github/CODEOWNERS` as is so the guard, its policy and the workflows cannot change without the owner's review.
+3. Add every approver to `.github/synora-approvers.json` through a reviewed PR.
+4. Known limit: GitHub does not let a PR author approve their own PR. As the only maintainer you need a second approver (or a bot/collaborator account listed in `synora-approvers.json`) to merge anything that needs trusted approval.
+
+### Limits
+
+Enforcement is by hooks in the agent's own environment. An agent (or person) with unrestricted shell access can still forge anything that lives on the local disk, and path strings in obfuscated shell can evade the protected-path check; the CI guard, the ruleset and human review are the backstop. Two agent sessions sharing one working tree see each other's changes (use `git worktree` per session). Hooks cannot see actions taken outside Claude Code.
 
 ## Other ways to install
 
@@ -197,7 +221,7 @@ Gate commands live in `.claude/synora.config.json`; Synora creates it once and n
 git clone git@github-hossein:hossein-mohseni/synora.git
 
 # Or fetch only INSTALL.md at a pinned release
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.1/INSTALL.md -o INSTALL.md
 ```
 
 ## Versioning
@@ -206,6 +230,7 @@ Git tags follow semver and map to the stack version stored in `.ai-stack/manifes
 
 | Repo tag | Stack | Highlights |
 |----------|-------|------------|
+| `v4.2.1` | `4.2` | Hardening: tool-independent change detection, shell allow-list, recorded agent-browser UI evidence, task-scoped state, trusted merge approval |
 | `v4.2.0` | `4.2` | Per-agent install, `synora upgrade`, request lifecycle, Claude Code hooks; context-compression tool removed |
 | `v4.1.3` | `4.1` | MCP smoke, skills-check, ponytail, full tool links |
 | `v4.1.2` | `4.1` | ACLI picker + stack polish |

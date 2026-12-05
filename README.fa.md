@@ -9,7 +9,7 @@
 [English](README.md) · [中文](README.zh.md) · **فارسی** · [العربية](README.ar.md)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.2.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.0)
+[![Release](https://img.shields.io/badge/release-v4.2.1-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.1)
 [![Stack](https://img.shields.io/badge/stack-4.2-orange.svg)](INSTALL.md)
 
 <br /><br />
@@ -36,7 +36,7 @@ Synora یک نصب‌کننده خط فرمان است که عامل‌های ک
 ## شروع سریع
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora bootstrap
 ```
 
 آن را در پوشه پروژه اجرا کنید (یا با `--path <پروژه>`). این دستور:
@@ -188,9 +188,14 @@ synora upgrade --skip-configs     # ابزارها را ارتقا بده، فا
 - **زیرعامل‌ها از همین قوانین پیروی می‌کنند** (هنگام شروع هر کدام یک خلاصه کوتاه سیاست تزریق می‌شود).
 - **شواهد پیش از «تمام شد»:** تست، lint، نوع، build و بررسی UI با `task.mjs gate` اجرا و ثبت می‌شوند. ویرایش پس از آخرین اجرا، آن شواهد را کهنه می‌کند.
 - **بررسی حساب GitHub:** `requiredGithubAccount` را در `.claude/synora.config.json` بگذارید؛ اگر با حساب دیگری وارد شده باشید `git push` تأیید می‌خواهد.
-- **نگهبان merge:** `node .claude/synora/guard.mjs` تا وقتی یک تست دستی لازم `APPROVED` نشده یا در سند pre-mortem یافته Critical/High باز هست با کد غیرصفر خارج می‌شود. آن را در CI اجرا کنید.
+- **تغییرات تشخیص داده می‌شوند، نه خوداظهاری:** در شروع هر تسک یک baseline از پوشه کاری ثبت می‌شود و در هر تصمیم مقایسه می‌شود (git status و HEAD؛ بیرون از git با هش فایل‌ها). تغییر از طریق Bash، Python یا هر ابزار دیگر مثل ابزار Edit باید از دروازه‌ها عبور کند؛ تغییرهای قبل از شروع تسک به آن نسبت داده نمی‌شوند. اگر تغییرها قابل راستی‌آزمایی نباشند، تسکی که کد را تغییر می‌دهد همچنان دروازه‌ها را لازم دارد.
+- **دروازه UI = اجرای واقعی agent-browser:** هنگام اجرای `gate ui` هر فراخوانی `agent-browser` ثبت می‌شود (آرگومان‌ها، کد خروج، مسیر و هش اسکرین‌شات). فقط وقتی عبور می‌کند که agent-browser واقعاً اجرا و موفق شده باشد، `open`، `snapshot` و دست‌کم یک assertion اجرا شده باشد و یک اسکرین‌شات معتبر و دست‌نخورده با خود agent-browser گرفته شده باشد. کامنت، PNG ساختگی یا اسکرین‌شات تسک دیگر مدرک نیست. اگر agent-browser در دسترس نباشد دروازه **حل‌نشده** می‌ماند و سند تست دستی ساخته می‌شود؛ بازگشت به Playwright وجود ندارد.
+- **state جدا برای هر تسک:** هر تسک پوشه خودش را در `.claude/state/tasks/<id>/` دارد و هر session اشاره‌گر خودش را؛ تسک جدید یا session دوم مدارک ناتمام را بازنویسی نمی‌کند. `task.mjs list` / `adopt` / `archive` (فقط جابه‌جا می‌کند، حذف نمی‌کند). state مشترک v4.2.0 در اولین استفاده کپی می‌شود، نه حذف.
+- **تشخیص مدل:** فقط نام مستعار و شناسه دقیق؛ `opusplan` ترکیبی است (Opus فقط در plan mode، هنگام اجرا Sonnet) و به `synora-architect` (Opus) ارجاع می‌دهد؛ مدل ناشناخته یا نامشخص تشخیص قابل‌مشاهده می‌دهد.
+- **سیاست خطا:** سه رویداد الزام‌آور (`UserPromptSubmit`، `PreToolUse`، `Stop`) اگر نتوانند ارزیابی کنند **بسته می‌مانند** (از جمله خرابی بارگذاری موتور) و راه بازیابی را چاپ می‌کنند؛ رویدادهای تشخیصی باز می‌گذرند. فقط شما می‌توانید دور زدن را مجاز کنید: `! node .claude/synora/task.mjs override --reason "…"` (فقط همین تسک، در هر گزارش دیده می‌شود) یا `SYNORA_HOOK_FAILURE=allow` در shell خودتان.
+- **نگهبان merge (CI):** `merge-guard.yml` با هر push و با هر review ثبت‌شده یا لغوشده اجرا می‌شود. تأییدکنندگان و checkهای لازم از شاخه **base** خوانده می‌شوند (`.github/synora-approvers.json`). checkهای CI لازم باید روی commit سرِ PR موفق باشند؛ برای تست دستی یا تصمیم کاربر روی یافته‌ها، یک review گیت‌هاب از تأییدکننده مجاز روی **همان commit** لازم است (نوشتن `Status: APPROVED` در Markdown کافی نیست؛ تأییدهای قدیمی، لغوشده یا مربوط به commit دیگر نادیده گرفته می‌شوند)؛ یافته Critical/High باز merge را مسدود می‌کند. وارد کردن `.github/rulesets/main.json` در گیت‌هاب با خود شماست و فایل به‌تنهایی چیزی را اعمال نمی‌کند. محدودیت: گیت‌هاب اجازه نمی‌دهد نویسنده PR آن را تأیید کند؛ برای نگهدارنده تنها یک تأییدکننده دوم لازم است.
 
-دستورهای دروازه در `.claude/synora.config.json` هستند؛ Synora فقط یک‌بار آن را می‌سازد و هرگز بازنویسی نمی‌کند. اگر خود hook خراب شود، اجازه عبور می‌دهد (خطا در `.claude/state/hook-errors.log` ثبت می‌شود) تا باگ Synora شما را از جلسه بیرون نیندازد.
+دستورهای دروازه در `.claude/synora.config.json` هستند؛ Synora فقط یک‌بار آن را می‌سازد و هرگز بازنویسی نمی‌کند. خطاها در `.claude/state/hook-errors.log` ثبت می‌شوند و `task.mjs doctor` وضعیت را بررسی می‌کند. محدودیت: عاملی که دسترسی آزاد به shell دارد هنوز می‌تواند آنچه روی دیسک محلی است را جعل کند؛ نگهبان CI، ruleset و بازبینی انسانی خط دفاع آخر هستند. دو session روی یک پوشه کاری تغییرهای هم را می‌بینند (برای هر session از `git worktree` استفاده کنید).
 
 ## روش‌های دیگر نصب
 
@@ -199,7 +204,7 @@ synora upgrade --skip-configs     # ابزارها را ارتقا بده، فا
 git clone git@github-hossein:hossein-mohseni/synora.git
 
 # یا فقط INSTALL.md را در یک نسخه مشخص بگیرید
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.1/INSTALL.md -o INSTALL.md
 ```
 
 ## نسخه‌گذاری
@@ -208,6 +213,7 @@ curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTA
 
 | تگ مخزن | پشته | نکات |
 |---------|------|------|
+| `v4.2.1` | `4.2` | تقویت امنیتی: تشخیص تغییر مستقل از ابزار، allow-list برای shell، ثبت اجرای واقعی agent-browser، state جدا برای هر تسک، تأیید merge قابل‌اعتماد |
 | `v4.2.0` | `4.2` | نصب به‌ازای عامل، `synora upgrade`، چرخه درخواست، hookهای Claude Code؛ ابزار فشرده‌سازی زمینه حذف شد |
 | `v4.1.3` | `4.1` | MCP health، skills-check، ponytail، لینک همه ابزارها |
 | `v4.1.2` | `4.1` | انتخابگر ACLI و پولیش پشته |

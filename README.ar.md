@@ -9,7 +9,7 @@
 [English](README.md) · [中文](README.zh.md) · [فارسی](README.fa.md) · **العربية**
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.2.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.0)
+[![Release](https://img.shields.io/badge/release-v4.2.1-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.1)
 [![Stack](https://img.shields.io/badge/stack-4.2-orange.svg)](INSTALL.md)
 
 <br /><br />
@@ -36,7 +36,7 @@ Synora أداة تثبيت بسطر الأوامر تجهّز وكلاء الب�
 ## البدء السريع
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.1 synora bootstrap
 ```
 
 شغّله داخل مجلد المشروع (أو مرّر `--path <المشروع>`). سيقوم بما يلي:
@@ -188,9 +188,14 @@ synora upgrade --skip-configs     # رقِّ الأدوات دون لمس ملف
 - **الوكلاء الفرعيون يلتزمون بالقواعد نفسها** (يُحقن ملخص قصير للسياسة عند بدء كل منهم).
 - **أدلة قبل «تم»**: تُشغَّل الاختبارات وlint والأنواع والبناء وفحوص الواجهة عبر `task.mjs gate` وتُسجَّل. والتعديل بعد آخر تشغيل يجعل ذلك الدليل قديمًا.
 - **فحص حساب GitHub**: اضبط `requiredGithubAccount` في `.claude/synora.config.json` فيطلب `git push` تأكيدًا إن كنت مسجّلًا بحساب آخر.
-- **حارس الدمج**: `node .claude/synora/guard.mjs` يخرج برمز غير صفري ما دام اختبار يدوي مطلوب لم يصبح `APPROVED` أو في سجل pre-mortem نتائج Critical/High مفتوحة. شغّله في CI.
+- **التغييرات تُكتشف ولا يُبلَّغ عنها**: يُسجَّل خط أساس لشجرة العمل عند بدء المهمة ويُقارَن عند كل قرار (git status وHEAD، أو تجزئة الملفات خارج git). أي تعديل عبر Bash أو Python أو أي أداة أخرى يتطلب نفس البوابات كأداة Edit، والتعديلات السابقة لبدء المهمة لا تُنسب إليها. إذا تعذّر التحقق من التغييرات تبقى البوابات مطلوبة للمهام المعدِّلة.
+- **بوابة الواجهة = تشغيل حقيقي لـ agent-browser**: عند تشغيل `gate ui` تُسجَّل كل استدعاءات `agent-browser` (المعاملات ورمز الخروج ومسار لقطة الشاشة وتجزئتها). لا تنجح البوابة إلا إذا شُغّل agent-browser فعلًا ونجح، ونُفّذت `open` و`snapshot` وتحقق واحد على الأقل، والتُقطت لقطة صالحة غير معدّلة بواسطة agent-browser نفسه. التعليق أو ملف PNG مصطنع أو لقطة مهمة أخرى ليست دليلًا. إذا لم يتوفر agent-browser تبقى البوابة **غير محسومة** وتُنشأ وثيقة اختبار يدوي، ولا يوجد رجوع إلى Playwright.
+- **حالة مستقلة لكل مهمة**: لكل مهمة مجلد في `.claude/state/tasks/<id>/` ولكل جلسة مؤشرها الخاص؛ المهمة الجديدة أو الجلسة الثانية لا تستبدل أدلة غير مكتملة. الأوامر `task.mjs list` / `adopt` / `archive` (ينقل ولا يحذف). تُنسخ الحالة المشتركة من v4.2.0 عند أول استخدام ولا تُحذف.
+- **تحديد النموذج**: أسماء مستعارة ومعرّفات دقيقة فقط؛ `opusplan` وضع هجين (Opus في وضع التخطيط فقط وSonnet أثناء التنفيذ) مع إحالة إلى `synora-architect` (Opus)؛ النموذج المجهول أو المفقود يعطي تشخيصًا ظاهرًا.
+- **سياسة الفشل**: الأحداث الإلزامية الثلاثة (`UserPromptSubmit` و`PreToolUse` و`Stop`) **تُغلق** عند تعذّر التقييم (بما في ذلك فشل تحميل المحرك) وتطبع طريقة الاسترداد؛ أحداث التشخيص تسمح بالمرور. وحدك تأذن بالتجاوز: `! node .claude/synora/task.mjs override --reason "…"` (لهذه المهمة فقط ويظهر في كل تقرير) أو `SYNORA_HOOK_FAILURE=allow` في الـ shell الخاص بك.
+- **حارس الدمج (CI)**: يعمل `merge-guard.yml` عند كل دفع وعند كل مراجعة تُرسَل أو تُلغى. يُقرأ المعتمِدون والفحوص المطلوبة من الفرع **الأساسي** (`.github/synora-approvers.json`). يجب أن تنجح فحوص CI المطلوبة على commit رأس الـ PR؛ وعند وجود اختبار يدوي أو قرار مستخدم يلزم review على GitHub من معتمِد مخوَّل على **ذلك الـ commit** (كتابة `Status: APPROVED` في Markdown لا تكفي؛ الموافقات القديمة أو الملغاة أو الخاصة بـ commit آخر تُتجاهل)؛ وأي نتيجة Critical/High مفتوحة تمنع الدمج. استيراد `.github/rulesets/main.json` في GitHub يقع عليك والملف وحده لا يفرض شيئًا. قيد معروف: لا يسمح GitHub لكاتب الـ PR بالموافقة عليه، فيلزم معتمِد ثانٍ للمشرف الوحيد.
 
-أوامر البوابات في `.claude/synora.config.json`؛ ينشئه Synora مرة واحدة ولا يستبدله أبدًا. وإذا تعطّل الـ hook نفسه فإنه يسمح بالمرور (يُسجَّل الخطأ في `.claude/state/hook-errors.log`) حتى لا يحبسك خلل في Synora خارج جلستك.
+أوامر البوابات في `.claude/synora.config.json`؛ ينشئه Synora مرة واحدة ولا يستبدله أبدًا. تُسجَّل الأخطاء في `.claude/state/hook-errors.log` ويفحص `task.mjs doctor` الحالة. قيد: الوكيل الذي يملك وصولًا حرًّا إلى الـ shell ما زال قادرًا على تزوير ما يوجد على القرص المحلي؛ حارس CI والـ ruleset والمراجعة البشرية خط الدفاع الأخير. جلستان على نفس شجرة العمل تريان تغييرات بعضهما (استخدم `git worktree` لكل جلسة).
 
 ## طرق تثبيت أخرى
 
@@ -199,7 +204,7 @@ synora upgrade --skip-configs     # رقِّ الأدوات دون لمس ملف
 git clone git@github-hossein:hossein-mohseni/synora.git
 
 # أو اجلب INSTALL.md فقط من إصدار محدد
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.1/INSTALL.md -o INSTALL.md
 ```
 
 ## الإصدارات
@@ -208,6 +213,7 @@ curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTA
 
 | وسم المستودع | المكدس | أبرز ما فيه |
 |--------------|--------|-------------|
+| `v4.2.1` | `4.2` | تحصين: كشف تغييرات مستقل عن الأداة، قائمة سماح لـ shell، تسجيل تشغيل agent-browser الحقيقي، حالة لكل مهمة، موافقة دمج موثوقة |
 | `v4.2.0` | `4.2` | تثبيت لكل وكيل، و`synora upgrade`، ودورة الطلب، وhooks لـ Claude Code؛ وأُزيلت أداة ضغط السياق |
 | `v4.1.3` | `4.1` | صحة MCP وskills-check وponytail وروابط الأدوات |
 | `v4.1.2` | `4.1` | منتقي ACLI وصقل المكدس |

@@ -151,25 +151,25 @@ class RunCase(unittest.TestCase):
         return True
 
     def test_check_reports_without_changing_anything(self):
-        code = up.run_upgrade(self.root, check=True, runner=self.runner)
+        code = up.run_upgrade(self.root, check=True, runner=self.runner, fetch=self.fetch)
         self.assertEqual((code, self.ran), (1, []))  # semble outdated -> 1
 
     def test_upgrades_only_what_exists(self):
-        code = up.run_upgrade(self.root, runner=self.runner, skip_configs=True)
+        code = up.run_upgrade(self.root, runner=self.runner, skip_configs=True, fetch=self.fetch)
         self.assertEqual(code, 0)
         self.assertEqual(self.ran, [["uv", "tool", "upgrade", "semble"]])  # rtk missing -> untouched
 
     def test_install_missing_opt_in(self):
         self.versions["rtk"] = ("missing", None)
-        up.run_upgrade(self.root, runner=self.runner, install_missing=True, skip_configs=True)
+        up.run_upgrade(self.root, runner=self.runner, install_missing=True, skip_configs=True, fetch=self.fetch)
         self.assertTrue(any("rtk" in str(c) for c in self.ran))
 
     def test_failed_upgrade_exits_nonzero(self):
-        self.assertEqual(up.run_upgrade(self.root, runner=lambda c: False, skip_configs=True), 1)
+        self.assertEqual(up.run_upgrade(self.root, runner=lambda c: False, skip_configs=True, fetch=self.fetch), 1)
 
     def test_resync_touches_selected_agents_only_and_records_versions(self):
         write_manifest(self.root, host="cursor", tools={}, src_roots=["."], selected_agents=["cursor"])
-        up.run_upgrade(self.root, runner=self.runner)
+        up.run_upgrade(self.root, runner=self.runner, fetch=self.fetch)
         files = {p.relative_to(self.root).as_posix() for p in self.root.rglob("*") if p.is_file()}
         self.assertTrue(any(f.startswith(".cursor/rules/") for f in files))
         self.assertFalse([f for f in files if f in ("AGENTS.md", "CLAUDE.md", "GEMINI.md") or f.startswith(".claude/")])
