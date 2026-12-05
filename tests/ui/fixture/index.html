@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Synora UI fixture</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem; max-width: 40rem; }
+    form, section { display: grid; gap: .5rem; margin-block: 1rem; }
+    #details[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Synora UI fixture</h1>
+  <nav><a href="about.html">About</a></nav>
+
+  <form id="greet">
+    <label for="name">Name</label>
+    <input id="name" name="name" type="text" required>
+    <button type="submit">Greet</button>
+  </form>
+  <p id="result" role="status"></p>
+
+  <section>
+    <button id="toggle" type="button" aria-expanded="false">Show details</button>
+    <div id="details" hidden>Details are visible now.</div>
+  </section>
+
+  <script>
+    document.getElementById("greet").addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("result").textContent = "Hello, " + document.getElementById("name").value;
+    });
+    const toggle = document.getElementById("toggle");
+    toggle.addEventListener("click", () => {
+      const d = document.getElementById("details");
+      d.hidden = !d.hidden;
+      toggle.setAttribute("aria-expanded", String(!d.hidden));
+    });
+  </script>
+</body>
+</html>
