@@ -9,8 +9,8 @@
 [English](README.md) · [中文](README.zh.md) · [فارسی](README.fa.md) · **العربية**
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v4.1.3-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.1.3)
-[![Stack](https://img.shields.io/badge/stack-4.1-orange.svg)](INSTALL.md)
+[![Release](https://img.shields.io/badge/release-v4.2.0-green.svg)](https://github.com/hossein-mohseni/synora/releases/tag/v4.2.0)
+[![Stack](https://img.shields.io/badge/stack-4.2-orange.svg)](INSTALL.md)
 
 <br /><br />
 
@@ -25,21 +25,21 @@
 
 ## ما هو Synora؟
 
-Synora **طبقة تحسين مستقلة عن النموذج وقابلة للتكرار بأمان** لوكلاء البرمجة بالذكاء الاصطناعي. ضع [INSTALL.md](INSTALL.md) في أي مشروع، اطلب من الوكيل اتباعه، فيُقلّع خط أنابيب كامل: ذاكرة كود دائمة، بحث دلالي، رسوم معرفية، ضغط سياق، تقليل الرموز وقواعد سلوكية — مُهيّأ مرة واحدة لـ **كل** الوكلاء المدعومين عبر `AGENTS.md` واحد.
+Synora **طبقة تحسين مستقلة عن النموذج وقابلة للتكرار بأمان** لوكلاء البرمجة بالذكاء الاصطناعي. تثبّت أدوات المكدس مرة واحدة (ذاكرة كود دائمة، بحث دلالي، رسوم معرفية، تقليل الرموز، اختبار المتصفح) وتكتب **ملفات الوكلاء الذين تختارهم فقط** — Cursor وClaude Code وCodex وGemini وCopilot وAntigravity وWindsurf وCline؛ ولا تكتب شيئًا للوكلاء الذين لا تستخدمهم. فوقها دورة طلب إلزامية (Prompt Master) وبوابات جودة قائمة على الأدلة، وفي Claude Code تنسيق تفرضه الـ hooks.
 
 ## البدء السريع
 
 ### التثبيت التلقائي (uv) — موصى به للطرفية
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap
 ```
 
-يكتشف وكيل AI ويثبّت الأدوات ويكتب الإعدادات وينشئ manifest للمكدس 4.1.
+يكتشف وكلاء AI على جهازك ويتيح لك الاختيار. **الوكلاء المختارون فقط يحصلون على ملفات وإعدادات** ولا يُمسّ غيرهم؛ استخدم `--agents cursor,claude-code` (أي معرّف مدعوم أو `all` = كل الوكلاء المكتشفين) لتخطي المنتقي. إن لم يُختر وكيل فتُثبَّت الأدوات فقط. لترقية المكدس استخدم `synora upgrade`.
 
 ```bash
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora detect
-uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora verify
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora detect
+uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora verify
 ```
 
 يتطلب [uv](https://docs.astral.sh/uv/) وPython 3.10+.
@@ -51,50 +51,39 @@ uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora verify
 3. ينفّذ الوكيل المراحل A–18 مرة واحدة.
 4. الجلسات اللاحقة **تُفعّل** من manifest دون إعادة تثبيت.
 
-## خط أنابيب المكدس
+## كيف يعمل
 
-لدى Synora مساران: **bootstrap** (مرة لكل مشروع) و**وقت التشغيل** (كل طلب وكيل).
+لـ Synora مساران: **bootstrap** (مرة لكل مشروع) و**دورة حياة الطلب** (كل طلب).
 
 ### مسار تثبيت bootstrap
 
 ```mermaid
 flowchart TB
-  start["synora bootstrap"] --> detect["اكتشاف ACLI على الجهاز"]
-  detect --> pick["مُنتقي تفاعلي"]
-  pick --> p2["المرحلة 2: scaffold"]
-  p2 --> p3["المرحلة 3: codebase-memory-mcp + index"]
-  p3 --> p4["المرحلة 4: graphify + رسوم لكل جذر"]
-  p4 --> p5["المرحلة 5: semble + warmup"]
-  p5 --> p6["المرحلة 6: headroom"]
-  p6 --> p7["المرحلة 7: rtk"]
-  p7 --> p8["المرحلة 8: agent-browser"]
-  p8 --> p9["المرحلة 9: دمج MCP لكل الوكلاء"]
-  p9 --> p10["المرحلة 10-12: AGENTS.md + قواعد"]
-  p10 --> p13["المرحلة 13-14: orchestrator"]
-  p13 --> p18["المرحلة 18: manifest.json"]
+  start["synora bootstrap"] --> detect["Detect agents on device"]
+  detect --> pick["Pick agents (or --agents)"]
+  pick --> p2["Phase 2: scaffold (no agent dirs)"]
+  p2 --> p37["Phase 3-7: codebase-memory-mcp, graphify, semble, rtk, agent-browser"]
+  p37 --> p9["Phase 9: MCP into the selected agents' configs only"]
+  p9 --> p10["Phase 10-12: policy / rules for the selected agents only"]
+  p10 --> p13["Phase 13-14: orchestrator"]
+  p13 --> p18["Phase 18: manifest.json"]
 ```
 
-### مسار طلب وقت التشغيل (كل جلسة، كل طلب)
-
-يطابق الترتيب القياسي في [INSTALL.md](INSTALL.md) و`AGENTS.md`:
+### دورة حياة الطلب (Prompt Master)
 
 ```mermaid
-flowchart TB
-  input[INPUT] --> s1["1 codebase-memory-mcp"]
-  s1 --> s2["2 graphify"]
-  s2 --> s3["3 semble"]
-  s3 --> s4["4 rtk"]
-  s4 --> s5["5 headroom"]
-  s5 --> s6["6 prompt-master"]
-  s6 --> s7["7 ponytail"]
-  s7 --> s8["8 caveman ultra"]
-  s8 --> exec[EXECUTE]
-  exec -->|واجهة_المتصفح| browser["agent-browser"]
-  exec -->|قبل_القرار| grill["grill-me"]
-  exec -->|بعد_القرار| premortem["pre-mortem"]
+flowchart LR
+  received --> classified --> investigating --> refined --> previewed --> executing --> validating --> completed
+  classified -. "trivial (--light)" .-> executing
+  previewed -. "complex only" .-> grill["Grill Me"]
+  executing -. "UI task" .-> browser["agent-browser"]
+  validating --> premortem["final Pre-mortem: Critical/High block"] --> completed
 ```
 
-**ترتيب وقت التشغيل:** codebase-memory-mcp → graphify → semble → rtk → headroom → prompt-master → **ponytail** → caveman ultra → تنفيذ؛ مع agent-browser / grill-me / pre-mortem عند الحاجة.
+- **Prompt Master** يصنّف كل طلب ويحقق فيه ويصقله إلى موجّه ثم يعرض معاينة قبل التنفيذ. يتابع تلقائيًا إذا كان الطلب واضحًا، ويسأل عند غموض جوهري، ويطلب موافقة للإجراءات المدمّرة. في Claude Code تفرضه الـ hooks؛ وفي غيره هو قاعدة يتبعها الوكيل.
+- **أدوات السياق** (codebase-memory وgraphify وsemble وrtk) تُستخدم عند الحاجة، لا كخط أنابيب دائم.
+- **Grill Me** للمهام المعقدة فقط. و**Pre-mortem** مرة واحدة في النهاية؛ نتائج Critical/High تمنع الإكمال، وMedium تُسجَّل، وInformational تُذكر فقط.
+- **اختبار الواجهة** عبر [agent-browser](https://github.com/vercel-labs/agent-browser) فقط — بلا Playwright وبلا بديل صامت. ما لا يمكن فحصه يصبح مستند اختبار يدوي (`Status: PENDING` ليس مكتملًا).
 
 ## محتويات المكدس
 
@@ -103,7 +92,6 @@ flowchart TB
 | [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | خادم MCP | رسم معرفي دائم، ~120× رموز أقل من grep/read |
 | [graphify](https://github.com/safishamsi/graphify) | CLI | رسوم معرفية لكل جذر مصدر |
 | [semble](https://github.com/MinishLab/semble) | خادم MCP | بحث دلالي في الكود (~98% رموز أقل) |
-| [headroom](https://github.com/chopratejas/headroom) | npm | ضغط السياق (60–95%) |
 | [rtk](https://github.com/rtk-ai/rtk) | CLI | وكيل تقليل الرموز (60–90% توفير) |
 | [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | أتمتة متصفح حقيقي |
 | [prompt-master](https://github.com/nidhinjs/prompt-master) | قاعدة سلوكية | تصنيف المهام قبل التنفيذ (9 أوضاع) |
@@ -112,40 +100,61 @@ flowchart TB
 | [grill-me](https://github.com/bradford-marais/grill-me) | قاعدة سلوكية | اختبار ضغط الخطة (سؤال واحد في كل مرة) |
 | [pre-mortem](https://github.com/AndyShaman/premortem) | قاعدة سلوكية | تحليل مخاطر بافتراض الفشل |
 
-القواعد السلوكية في `AGENTS.md` وإعدادات الوكيل. Synora تكيّف المهارات الأصلية — انظر الشكر أدناه.
+تُكتب القواعد السلوكية في ملف القواعد/السياسة الخاص بكل وكيل مختار. Synora تكيّف المهارات الأصلية — انظر الشكر أدناه.
 
 ## التثبيت حسب الوكيل
 
-### Cursor
+كل وكيل يحصل على هذه الملفات **فقط** ولا شيء غيرها (`synora/surfaces.py` هو المصدر الوحيد للحقيقة):
 
-1. استنسخ المستودع أو انسخ [INSTALL.md](INSTALL.md) فقط.
-2. افتح المشروع في Cursor وابدأ محادثة الوكيل.
-3. أرفق [INSTALL.md](INSTALL.md) وقل: *Follow INSTALL.md and bootstrap this workspace.*
-4. بعد الإقلاع تحقق من: manifest `"4.0"`، `AGENTS.md`، `~/.cursor/mcp.json`، `.cursor/rules/`.
+| الوكيل | السياسة / القواعد | خوادم MCP |
+|--------|--------------------|-----------|
+| Cursor | `.cursor/rules/*.mdc` | `.cursor/mcp.json` |
+| Claude Code | `CLAUDE.md` + `.claude/` | `.mcp.json` |
+| Codex CLI | `AGENTS.md` | `~/.codex/config.toml` |
+| Gemini CLI | `GEMINI.md` | `.gemini/settings.json` |
+| GitHub Copilot | `.github/copilot-instructions.md` | `.vscode/mcp.json` |
+| Antigravity | `AGENTS.md` | `.ai-stack/mcp.antigravity.json` |
+| Windsurf | `.windsurf/rules/*.md` | `~/.codeium/windsurf/mcp_config.json` |
+| Cline / Roo | `.clinerules` | — |
 
-### Claude Code
+يُكتب دائمًا (مستقلًا عن الوكيل): `.ai-stack/manifest.json` و`ai-stack-orchestrator.js` وإدخالات `.gitignore` / `.sembleignore` / `.env.example`.
 
-1. ضع [INSTALL.md](INSTALL.md) في جذر المشروع.
-2. شغّل Claude Code من ذلك المجلد.
-3. *Follow INSTALL.md and bootstrap this workspace.*
-4. تحقق من: `./.mcp.json`، `CLAUDE.md` → `AGENTS.md`.
+```bash
+synora bootstrap --agents cursor
+synora bootstrap --agents cursor,claude-code
+```
 
-### Codex CLI (ChatGPT)
+- تُدمج خوادم MCP (`codebase-memory` و`semble` و`graphify`) بالمفتاح في هذه الإعدادات وتبقى خوادمك الأخرى.
+- إعادة التشغيل باختيار مختلف لا تحذف الملفات المكتوبة سابقًا.
+- `--globals` يكتب مؤشرات على مستوى المستخدم للوكلاء المختارين فقط.
 
-1. ضع [INSTALL.md](INSTALL.md) في جذر المشروع.
-2. شغّل `codex` من ذلك المجلد.
-3. *Follow INSTALL.md and bootstrap this workspace.*
-4. تحقق من: `~/.codex/config.toml` و`AGENTS.md`.
+## ترقية المكدس
 
-### وكلاء مدعومون آخرون
+```bash
+synora upgrade                     # detect -> upstream -> upgrade/repair -> re-sync selected agents
+synora upgrade --check             # report only; exit 1 if outdated/broken
+synora upgrade --install-missing
+synora upgrade --skip-configs
+```
 
-| الوكيل | ملف الدخول | مسار MCP | ملاحظات |
-|--------|------------|----------|---------|
-| GitHub Copilot | `.github/copilot-instructions.md` | `.vscode/mcp.json` | يقرأ `AGENTS.md` أيضًا |
-| Antigravity | `AGENTS.md` | `.ai-stack/mcp.antigravity.json` | وجّه Antigravity إلى MCP المشروع |
-| Gemini CLI | `GEMINI.md` | `~/.gemini/settings.json` | مؤشر رفيع → `AGENTS.md` |
-| Windsurf | `.windsurfrules` | — | قواعد في `.windsurf/rules/` |
-| Cline / Roo | `.clinerules` | — | مؤشر رفيع → `AGENTS.md` |
+- تُعالَج الأدوات المثبّتة فقط؛ الأداة الموجودة في `PATH` لكنها لا تعمل (مثل بيئة `uv tool` تالفة) تُعلَّم **broken** وتُصلَح بإعادة التثبيت.
+- دون اتصال أو عند تقييد المعدل؟ يظهر المصدر `?` وتُترك الأداة كما هي دون انهيار.
+- بعدها يُحدَّث تسجيل MCP والسياسة/القواعد لـ**الوكلاء المختارين فقط** وتُسجَّل إصدارات الأدوات في manifest.
+- يُقارَن إصدار Synora نفسه بوسوم Git ويُعرض أمر `uvx`؛ ولا يستبدل نفسه أبدًا.
+- مصادر الإصدارات: codebase-memory-mcp (GitHub/PyPI) وgraphify وsemble (PyPI) وrtk (GitHub) وagent-browser (npm).
+
+## Claude Code: تنسيق مفروض
+
+`synora bootstrap --agents claude-code` (أو `synora claude-init`) يثبّت `.claude/`: hooks لـ 7 أحداث وقواعد و6 وكلاء فرعيين و5 مهارات.
+
+- **الـ hooks تفرض دورة الحياة:** يُرفض التعديل وأوامر shell المغيّرة قبل الوصول إلى `executing`؛ الأوامر المدمّرة و`git push` تسأل أولًا؛ وتُرفض أطر المتصفح القديمة.
+- **النموذج صريح لكل وكيل:** Opus للـ architect/reviewer وSonnet للـ implementer/investigator/ui-tester وHaiku للـ mechanic؛ ولا يُستخدم `opusplan`.
+- **كل الوكلاء الفرعيين يرثون السياسة** (حقن ملخص عند `SubagentStart`).
+- **الإكمال يتطلب أدلة:** بوابات الاختبار/lint/الأنواع/البناء/الواجهة تُشغَّل عبر `task.mjs gate` وتُسجَّل؛ والتعديل بعد آخر تشغيل يبطل الدليل.
+- **حارس حساب GitHub:** اضبط `requiredGithubAccount` في `.claude/synora.config.json`؛ يسأل `git push` إذا اختلف الحساب.
+- الـ hooks **تفشل بالسماح** عند خطأ داخلي (تُسجَّل في `.claude/state/hook-errors.log`).
+
+اضبط أوامر البوابات في `.claude/synora.config.json`؛ Synora لا يستبدله.
 
 ## خيارات تثبيت متقدمة
 
@@ -155,20 +164,21 @@ cd synora
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.1.3/INSTALL.md -o INSTALL.md
+curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.2.0/INSTALL.md -o INSTALL.md
 ```
 
 ## الإصدارات والنشر
 
 | وسم المستودع | إصدار المكدس | المعنى |
 |--------------|--------------|--------|
-| `v4.1.3` | `4.1` | الإصدار الحالي — صحة MCP وskills-check وponytail وروابط الأدوات |
+| `v4.2.0` | `4.2` | الحالي — تثبيت مقيّد بالوكلاء المختارين و`synora upgrade` ودورة Prompt Master وفرض عبر hooks في Claude؛ أُزيلت أداة ضغط السياق |
+| `v4.1.3` | `4.1` | صحة MCP وskills-check وponytail وروابط الأدوات |
 | `v4.1.2` | `4.1` | منتقي ACLI وصقل المكدس |
 | `v4.1.0` | `4.1` | تثبيت CLI تلقائي عبر uv |
 | `v4.0.0` | `4.0` | أول نشر عام للوثائق والمثبت |
 
-- **إصدار المستودع** (`v4.1.3`) — ما تستنسخه أو تنزّله أو `uvx`.
-- **إصدار المكدس** (`4.1` في manifest) — ما يتحقق منه المثبّت عند بدء الجلسة.
+- **إصدار المستودع** (`v4.2.0`) — ما تستنسخه أو تنزّله أو `uvx`.
+- **إصدار المكدس** (`4.2` في manifest) — ما يتحقق منه المثبّت عند بدء الجلسة.
 
 السجل: [CHANGELOG.ar.md](CHANGELOG.ar.md).
 
@@ -177,7 +187,7 @@ curl -fsSL https://raw.githubusercontent.com/hossein-mohseni/synora/v4.1.3/INSTA
 | المتطلب | يُستخدم لـ |
 |---------|------------|
 | **git** | الاستنساخ، manifest، اكتشاف مساحة العمل |
-| **Node.js 18+** و **npm** | headroom، rtk، agent-browser |
+| **Node.js 18+** و **npm** | rtk، agent-browser |
 | **Python 3.10+** | codebase-memory-mcp، graphify، semble |
 | **uv** (موصى به) أو **pipx** | تثبيت أدوات Python |
 
@@ -188,7 +198,7 @@ cat .ai-stack/manifest.json | grep '"version"'
 codebase-memory-mcp --version
 graphify --version
 rtk --version
-grep -c 'AI-STACK v4' AGENTS.md
+synora verify
 ```
 
 المرحلة 17 في [INSTALL.md](INSTALL.md) تشغّل قائمة تحقق كاملة تلقائيًا.
@@ -205,11 +215,13 @@ grep -c 'AI-STACK v4' AGENTS.md
 
 ## الأسئلة الشائعة
 
-**هل إعادة تشغيل INSTALL.md آمنة؟** نعم — Synora idempotent.
+**هل إعادة تشغيل INSTALL.md آمنة؟** نعم — Synora قابلة للتكرار: فحص manifest واستبدال الكتلة المُدارة ودمج MCP بالمفتاح تمنع التكرار.
 
-**عدة وكلاء على نفس المستودع؟** نعم — `AGENTS.md` واحد وMCP مشترك.
+**عدة وكلاء على نفس المستودع؟** نعم — اختر عدة وكلاء (`--agents cursor,claude-code`)؛ كل واحد يحصل على ملفاته وإعداد MCP الخاص به وتُثبَّت الأدوات المشتركة مرة واحدة. الوكلاء غير المختارين لا يُمسّون.
 
-**الترقية من 4.0 إلى 4.1؟** checkout الوسم المناسب وأعد فتح [INSTALL.md](INSTALL.md).
+**كيف أرقّي الأدوات؟** شغّل `synora upgrade` (قسم «ترقية المكدس»).
+
+**هل أحتاج كل الأدوات؟** إن غاب rtk تُستخدم الأوامر العادية. خادما MCP، codebase-memory وsemble، أساسيان.
 
 ## هيكل المشروع
 
@@ -222,6 +234,8 @@ synora/
 └── .ai-stack/
 ```
 
+بعد bootstrap تُنشأ ملفات الوكلاء المختارين فقط (قسم «التثبيت حسب الوكيل»).
+
 ## شكر خاص
 
 | المشروع | المستودع | الدور في Synora |
@@ -229,7 +243,6 @@ synora/
 | codebase-memory-mcp | [DeusData/codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | خادم MCP للرسم المعرفي |
 | graphify | [safishamsi/graphify](https://github.com/safishamsi/graphify) | رسوم معرفية |
 | semble | [MinishLab/semble](https://github.com/MinishLab/semble) | بحث دلالي MCP |
-| headroom | [chopratejas/headroom](https://github.com/chopratejas/headroom) | ضغط السياق |
 | rtk | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | وكيل تقليل الرموز |
 | agent-browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | أتمتة المتصفح |
 | prompt-master | [nidhinjs/prompt-master](https://github.com/nidhinjs/prompt-master) | إلهام تصنيف أوضاع المهام |

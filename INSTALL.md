@@ -13,16 +13,17 @@ GOLDEN RULES (read first):
   1. IDEMPOTENT — NEVER duplicate work. Before doing anything, check the manifest
      and existing files. If a tool/version/file/MCP entry already exists and is
      current, SKIP or UPDATE-IN-PLACE. Never append a second copy of anything.
-  2. ALWAYS-ON FLOW — The pipeline below MUST run at the start of EVERY session in
-     EVERY agent. No opt-out. The Session Bootstrap (Phase A) is mandatory.
+  2. POLICY ALWAYS ACTIVE — The lifecycle + standards in AGENTS.md (and, on Claude Code,
+     the hooks in .claude/) apply to EVERY session in EVERY agent. Context tools run ON
+     DEMAND, never as a fixed pipeline. The Session Bootstrap (Phase A) is mandatory.
   3. LATEST — Always install the newest version of every tool. Fetch each tool's
      docs URL before installing; never rely on memory for install commands.
   4. FIX & CONTINUE — On failure, fix and continue. Never stop for missing dirs,
      404s, or an agent config path that does not apply to the current host.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-SYNORA INSTALL GUIDE — MODEL-AGNOSTIC, IDEMPOTENT, ALWAYS-ON
-Version: 4.1 — One doc for every AI agent. Project-agnostic. Latest-version.
+SYNORA INSTALL GUIDE — MODEL-AGNOSTIC, IDEMPOTENT, POLICY-ENFORCED
+Version: 4.2 — One doc for every AI agent. Project-agnostic. Latest-version.
 Managed-block marker: AI-STACK v4   (used to update in place, never duplicate)
 
 COMPLETE STACK:
@@ -30,38 +31,37 @@ COMPLETE STACK:
                          ~120x fewer tokens vs grep/read, 158 languages
   graphify             → per-domain knowledge graphs (static, per source root)
   semble               → semantic code search via MCP (~98% fewer tokens)
-  headroom             → context compression (60-95% reduction)
   rtk                  → CLI proxy, reduces token consumption 60-90%
-  prompt-master        → task classification (9 modes) — behavioral
+  prompt-master        → automatic task preprocessing: classify → investigate → refine →
+                         preview → gate (hook-enforced on Claude Code)
                          https://github.com/nidhinjs/prompt-master
   ponytail             → lazy-senior code ladder (~54% less code) — always on
                          https://github.com/DietrichGebert/ponytail
   caveman ultra        → minimal output (65% token reduction) — behavioral
                          https://github.com/JuliusBrussee/caveman
   rtk cache            → session deduplication
-  agent-browser        → real browser automation (replaces Playwright)
-  grill-me             → plan stress-testing (1 question at a time) — behavioral
+  agent-browser        → MANDATORY UI/browser test tool (Vercel; never Playwright)
+  grill-me             → targeted clarification for COMPLEX tasks only — behavioral
                          https://github.com/bradford-marais/grill-me
-  pre-mortem           → failure-first risk analysis — behavioral
+  pre-mortem           → FINAL risk assessment at end of task; Critical/High block
+                         completion — behavioral + hook-enforced on Claude Code
                          https://github.com/AndyShaman/premortem
 
-SUPPORTED HOST AGENTS & THEIR CONFIG SURFACES (all written by this doc):
-  Claude Code        → CLAUDE.md, ~/.claude/ , MCP: ./.mcp.json (mcpServers)
-  Cursor / CLI       → AGENTS.md + .cursor/rules/*.mdc , MCP: ~/.cursor/mcp.json
-  Codex CLI (ChatGPT)→ AGENTS.md , MCP: ~/.codex/config.toml [mcp_servers.*]
-  GitHub Copilot     → .github/copilot-instructions.md + AGENTS.md ,
-                       MCP: .vscode/mcp.json (servers) / ~/.config Copilot CLI
-  Antigravity / CLI  → AGENTS.md , MCP: agent MCP config (mcpServers JSON)
-  Gemini CLI         → GEMINI.md , MCP: ~/.gemini/settings.json (mcpServers)
-  Windsurf           → .windsurf/rules/ + .windsurfrules
+SUPPORTED HOST AGENTS & THEIR CONFIG SURFACES (ONLY the selected agents are written):
+  Claude Code        → CLAUDE.md + .claude/ (hooks, rules, agents, skills), MCP: ./.mcp.json
+  Cursor / CLI       → .cursor/rules/*.mdc , MCP: ./.cursor/mcp.json
+  Codex CLI (ChatGPT)→ AGENTS.md , MCP: ~/.codex/config.toml [mcp_servers.*] (global only)
+  GitHub Copilot     → .github/copilot-instructions.md , MCP: ./.vscode/mcp.json (servers)
+  Antigravity / CLI  → AGENTS.md , MCP: ./.ai-stack/mcp.antigravity.json
+  Gemini CLI         → GEMINI.md , MCP: ./.gemini/settings.json (mcpServers)
+  Windsurf           → .windsurf/rules/ , MCP: ~/.codeium/windsurf/mcp_config.json (global only)
   Cline / Roo        → .clinerules
-  Any other          → AGENTS.md is the canonical fallback every agent can read
 
 WHY THIS WORKS ACROSS MODELS:
-  AGENTS.md is the emerging cross-agent standard (Codex, Cursor, Antigravity,
-  Copilot, Gemini, etc. read it). We make AGENTS.md the SINGLE SOURCE OF TRUTH
-  and generate thin per-agent pointer files that all say "follow AGENTS.md".
-  Update the stack once → every agent picks it up. No per-model doc needed.
+  Each agent reads its own native file, written from one template set (synora/templates.py),
+  so the policy is identical everywhere. Selecting an agent never writes another agent's files:
+  Cursor-only means no AGENTS.md, CLAUDE.md, GEMINI.md, .claude/ or global configs.
+  The single source of truth for "agent → files" is synora/surfaces.py.
 
 PLATFORM DEFAULTS:
   - Prefer `uv tool install` (latest); fallback pipx; last resort
@@ -81,13 +81,12 @@ It is idempotent: if the stack is already installed, it just ACTIVATES the flow;
 if not, it runs full install (Phases 0–18) once, then activates.
 
   1. Read .ai-stack/manifest.json.
-     - If it exists AND manifest.version == "4.1": stack is installed.
-       → Activate the flow (load pipeline from AGENTS.md) and proceed. DO NOT reinstall.
+     - If it exists AND manifest.version == "4.2": stack is installed.
+       → Activate the flow (load policy from AGENTS.md) and proceed. DO NOT reinstall.
      - If missing or older: run Phases 0–18 once (install), then activate.
-  2. Activate flow = obey AGENTS.md pipeline for EVERY request this session:
-       codebase-memory-mcp → graphify → semble → rtk → headroom →
-       prompt-master → ponytail → caveman ultra → EXECUTE
-       (+ agent-browser for UI, grill-me before deciding, pre-mortem after).
+  2. Activate = obey AGENTS.md for EVERY request this session:
+       classify → investigate → refine → preview → execute → validate → pre-mortem
+       (context tools on demand; grill-me for complex tasks only; agent-browser for UI).
   3. Never skip the flow. Never ask permission to use it. No opt-out.
 
 ═════════════════════════════════════════
@@ -98,48 +97,52 @@ Terminal users can run the same Phases 0–18 automatically — no agent require
 Always pass --path to a real project (never bootstrap $HOME or /root without --force).
 
   # Auto-install (detects ACLIs, interactive picker, writes all configs)
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap --path .
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap --path .
 
   # Preview all detected ACLIs on this device
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora detect --path .
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora detect --path .
 
   # Post-install verification (Phase 17; also runs at end of bootstrap unless --skip-verify)
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora verify --path .
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora verify --path .
 
   # Target another project directory
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora bootstrap --path /path/to/project
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap --path /path/to/project
 
 What the CLI actually runs (matches this doc):
-  Phase 0   ACLI detect + interactive picker (configs still written for ALL agents)
+  Phase 0   ACLI detect + interactive picker (files are written ONLY for the selected agents)
   Phase 1   Workspace discovery (src roots, package manager, stacks)
   Phase 2   Scaffold dirs + Phase 16 support files (.sembleignore, .env.example)
-  Phase 3-8 Tool install with live progress per tool:
+  Phase 3-7 Tool install with live progress per tool:
             3 codebase-memory-mcp (+ index) — uv/pipx/pip + install.sh fallback
             4 graphify / graphifyy (+ per-root graphs, --no-cluster fallback)
             5 semble (+ warmup search)
-            6 headroom-ai (npm)
-            7 rtk (npm or install.sh) 
-            8 agent-browser (+ engine + non-fatal smoke)
+            6 rtk (npm or install.sh)
+            7 agent-browser (+ engine + non-fatal smoke)
   Phase 9   MCP merge + initialize health for:
-            codebase-memory, semble, graphify, headroom
-            Writes project + global Cursor/Claude/Codex/Gemini/VS Code configs
+            codebase-memory, semble, graphify
+            Writes MCP config ONLY for the selected agents (see surfaces above)
             Absolute command paths when possible; smoke initialize handshake
             Reload IDE MCP panel after bootstrap if tools do not appear yet
-  Phase 10-12 AGENTS.md + pointers + shared rules (incl. always-on ponytail)
+  Phase 10-12 policy + rules for the selected agents only (incl. ponytail ultra)
+            Claude Code selected -> also .claude/ hooks, rules, subagents (explicit models), skills
   Phase 11 globals  optional: --globals writes ~/.claude, ~/.codex, ~/.gemini pointers
   Phase 13-14 ai-stack-orchestrator.js + npm scripts (if package.json exists)
-  Phase 18  .ai-stack/manifest.json (flowHash = sha256 of AGENTS.md managed block only)
+  Phase 18  .ai-stack/manifest.json (flowHash = sha256 of the AGENTS.md managed block when that file exists, else empty)
   Phase 17  synora verify (includes MCP health; skip with --skip-verify)
 
 Also useful:
-  uvx --from git+https://github.com/hossein-mohseni/synora@v4.1.3 synora mcp-health --path .
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora upgrade --path .         # detect, compare with upstream, upgrade/repair, re-sync selected agents
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora upgrade --check --path .  # report only (exit 1 if outdated/broken)
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora claude-init --path .   # only .claude/ policy
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora mcp-health --path .
 
 Interactive ACLI picker (v4.1.1+):
   - Scans device for Cursor, Claude Code, Codex, Gemini, Copilot, Antigravity, Windsurf, Cline
   - Layered detection: CLI in PATH, session env vars, config dirs (~/.cursor, ~/.claude, etc.)
   - 1 ACLI: confirm prompt | 2+: keyboard checkbox (arrow keys + space); all pre-checked
-  - Configs still written for ALL agents; selection sets manifest selectedAgents + verify focus
-  - CI/scripts: --no-interactive --agents all  OR  --agents cursor,claude-code
+  - ONLY the selected agents get files/config; nothing selected = tools only (manifest records selectedAgents)
+  - --agents accepts any supported id (cursor,claude-code,codex,gemini,copilot,antigravity,windsurf,cline) or 'all' (= all detected)
+  - CI/scripts: --no-interactive --agents cursor,claude-code
 
 Flags: --force (re-run / allow home dir), --dry-run (print plan only),
        --skip-tools (configs only), --skip-verify, --globals,
@@ -158,10 +161,10 @@ PHASE 0 — IDEMPOTENCY GUARD + HOST DETECTION  (prevents duplicate implementati
 ### 0A. Idempotency guard
 NEVER duplicate. The manifest records what is already done.
 
-  STACK_VERSION="4.1"
+  STACK_VERSION="4.2"
   mkdir -p .ai-stack
-  if [ -f ".ai-stack/manifest.json" ] && grep -q '"version": *"4.1"' .ai-stack/manifest.json; then
-    echo "AI-STACK 4.1 already installed → verifying + updating in place only."
+  if [ -f ".ai-stack/manifest.json" ] && grep -q '"version": *"4.2"' .ai-stack/manifest.json; then
+    echo "AI-STACK 4.2 already installed → verifying + updating in place only."
     ALREADY_INSTALLED=true
   else
     ALREADY_INSTALLED=false
@@ -181,9 +184,9 @@ Rules for every later step:
   - .gitignore / .sembleignore: append a line only if it is not already present.
 
 ### 0B. Detect host agent(s)
-Detection is best-effort. Whatever you detect, you will STILL write configs for
-all agents (see Phase 10/11) so the repo is portable. Detected host just decides
-which one to verify live.
+Detection is best-effort and only proposes defaults. Write configs ONLY for the
+agents the user selected (see Phase 9-12); never for the others. Detected host just
+decides which one to verify live.
 
   HOST="unknown"
   [ -n "$CLAUDECODE" ] || command -v claude >/dev/null 2>&1 && HOST="claude-code"
@@ -193,7 +196,7 @@ which one to verify live.
   command -v antigravity >/dev/null 2>&1 && HOST="antigravity"
   command -v copilot >/dev/null 2>&1 && HOST="copilot"
   [ -d ".github" ] && [ "$HOST" = "unknown" ] && HOST="copilot"
-  echo "Detected host agent: $HOST (configs for ALL agents will still be written)"
+  echo "Detected host agent: $HOST (files are written only for the agents the user selects)"
 
 ═════════════════════════════════════════
 PHASE 1 — WORKSPACE DISCOVERY (generic, language-agnostic)
@@ -262,18 +265,18 @@ PATH fix (idempotent, bash + zsh):
 
 Write/refresh the manifest at the END of a successful run (see Phase 18). Shape:
   {
-    "version": "4.1",
+    "version": "4.2",
     "installedAt": "<iso>",
     "host": "<detected>",
     "tools": { "codebase-memory-mcp": "x.y.z", "graphify": "...", ... },
     "flowHash": "<sha256 of AGENTS.md managed block>",
     "srcRoots": [ ... ]
   }
-If the manifest already says 4.1 and tool versions are current, only update
+If the manifest already says 4.2 and tool versions are current, only update
 "installedAt" and "flowHash" — do not reinstall.
 
 ═════════════════════════════════════════
-PHASE 3–8 — INSTALL TOOLS (latest, idempotent)
+PHASE 3–7 — INSTALL TOOLS (latest, idempotent)
 ═════════════════════════════════════════
 
 For EACH tool: fetch its docs URL, then check presence/version. Install only if
@@ -323,13 +326,7 @@ missing; upgrade only if outdated. Always target the latest version.
   fi
   which semble && semble search . --top-k 1 > /dev/null 2>&1 || true   # warm index
 
-### 6. headroom   DOCS: https://github.com/chopratejas/headroom
-  Read: https://raw.githubusercontent.com/chopratejas/headroom/main/README.md
-  $PKG_MGR install --save-dev headroom-ai@latest 2>/dev/null || \
-  npm install -g headroom-ai@latest 2>/dev/null || \
-  echo "headroom-ai: behavioral fallback via rules active"
-
-### 7. rtk   DOCS: https://github.com/rtk-ai/rtk
+### 6. rtk   DOCS: https://github.com/rtk-ai/rtk
   Read: https://raw.githubusercontent.com/rtk-ai/rtk/main/README.md
   command -v rtk >/dev/null 2>&1 || \
   npm install -g @rtk-ai/rtk@latest 2>/dev/null || \
@@ -337,7 +334,7 @@ missing; upgrade only if outdated. Always target the latest version.
   echo "rtk: behavioral fallback active"
   rtk --version 2>/dev/null || echo "rtk: not in PATH"
 
-### 8. agent-browser   DOCS: https://github.com/vercel-labs/agent-browser
+### 7. agent-browser   DOCS: https://github.com/vercel-labs/agent-browser
   Read: https://raw.githubusercontent.com/vercel-labs/agent-browser/main/README.md
   command -v agent-browser >/dev/null 2>&1 || npm install -g agent-browser@latest 2>/dev/null
   agent-browser --version 2>/dev/null || npx agent-browser@latest --version 2>/dev/null
@@ -347,13 +344,14 @@ missing; upgrade only if outdated. Always target the latest version.
   agent-browser close 2>/dev/null && echo "agent-browser: PASS" || echo "agent-browser: check daemon"
 
 Behavioral tools (prompt-master, ponytail, caveman, grill-me, pre-mortem) are NOT
-installed packages — they are encoded as shared rules in Phase 12 / AGENTS.md.
+installed packages — they are encoded as shared rules in Phase 12 / AGENTS.md
+(on Claude Code additionally enforced by the hooks written in Phase 12b).
 
 ═════════════════════════════════════════
-PHASE 9 — REGISTER + INITIALIZE MCP SERVERS FOR ALL AGENTS
+PHASE 9 — REGISTER + INITIALIZE MCP SERVERS FOR THE SELECTED AGENTS
 ═════════════════════════════════════════
 
-Four MCP servers are registered (merge by key — overwrite same key, never duplicate):
+Three MCP servers are registered (merge by key — overwrite same key, never duplicate):
 
   codebase-memory  → command: uvx | args: ["codebase-memory-mcp", "serve"]
                      (fallback: absolute path to codebase-memory-mcp + ["serve"])
@@ -363,26 +361,25 @@ Four MCP servers are registered (merge by key — overwrite same key, never dupl
                      prefer graphify-mcp <abs-graph.json>
                      else: graphify <graph-dir> --mcp
                      else: npx -y graphify-mcp-tools mcp --graph ./graphify-out
-  headroom         → command: headroom (abs PATH) | uvx --from headroom-ai[mcp]
-                     args: ["mcp", "serve"]   # proxy optional; tools work without it
 
 WHY absolute paths: IDE-spawned MCP processes often do not inherit your shell PATH.
 Synora resolves binaries under $HOME/.local/bin when present.
 
-Targets (uv CLI writes all of these):
+Targets (the CLI writes ONLY the ones belonging to selected agents):
   ./.mcp.json                         Claude Code (mcpServers)
-  ./.cursor/mcp.json                  Cursor project (preferred)
-  ~/.cursor/mcp.json                  Cursor global
-  ~/.gemini/settings.json             Gemini CLI
+  ./.cursor/mcp.json                  Cursor project
+  ./.gemini/settings.json             Gemini CLI project settings
   ./.vscode/mcp.json                  VS Code / Copilot (servers + type:stdio)
   ./.ai-stack/mcp.antigravity.json    Antigravity
-  ~/.codex/config.toml                Codex [mcp_servers.*] managed block
+  ~/.codex/config.toml                Codex [mcp_servers.*] managed block (global only)
+  ~/.codeium/windsurf/mcp_config.json Windsurf (global only)
 
 After writing configs, run an MCP **initialize** smoke (JSON-RPC Content-Length or
 NDJSON). Core servers codebase-memory + semble MUST pass for a healthy install;
-graphify/headroom are best-effort if their binaries/graphs are missing.
+graphify is best-effort if its binary/graph is missing. (Older installs registered a
+retired MCP server; bootstrap prunes that entry from configs it manages.)
 
-Manual node helper (agent-bootstrap path) — same four servers:
+Manual node helper (agent-bootstrap path) — same three servers:
 
   cat > .ai-stack/mcp-merge.js <<'EOF'
   const fs=require('fs'),path=require('path');
@@ -409,8 +406,6 @@ Manual node helper (agent-bootstrap path) — same four servers:
   const g=pickGraph(), gm=which('graphify-mcp');
   if(gm&&g) servers['graphify']={...stdio,command:gm,args:[g]};
   else if(which('graphify')) servers['graphify']={...stdio,command:abs('graphify'),args:[root,'--mcp']};
-  const hr=which('headroom');
-  if(hr) servers['headroom']={...stdio,command:hr,args:['mcp','serve']};
   fs.mkdirSync(path.dirname(file),{recursive:true});
   let c={}; try{c=JSON.parse(fs.readFileSync(file,'utf8'))}catch{}
   c[key]=c[key]||{};
@@ -427,280 +422,51 @@ Manual node helper (agent-bootstrap path) — same four servers:
   node .ai-stack/mcp-merge.js "./.ai-stack/mcp.antigravity.json" mcpServers "$PWD"
 
   # Codex CLI — managed TOML block (replace if markers exist):
-  # [mcp_servers.codebase-memory] / semble / graphify / headroom  (same commands as above)
+  # [mcp_servers.codebase-memory] / semble / graphify  (same commands as above)
 
 IDE activation (required once after bootstrap):
   Cursor: Settings → MCP → refresh / restart Cursor so project `.cursor/mcp.json` loads
-  Claude Code: /mcp  (should list codebase-memory, semble, graphify, headroom)
+  Claude Code: /mcp  (should list codebase-memory, semble, graphify)
   Codex: restart session after ~/.codex/config.toml update
 
 Health check anytime:
   synora mcp-health --path .
-  synora skills-check --path .    # AGENTS.md pipeline + rules fan-out + pointers
+  synora skills-check --path .    # policy files + rules + .claude payload for the selected agents
   synora verify --path .          # Phase 17 includes MCP + skills double-check
 
 Note: If any agent uses a different MCP launch subcommand, adjust per that tool's
 README. CLI-only tools (rtk, agent-browser) stay CLI — they are not MCP servers.
 
 ═════════════════════════════════════════
-PHASE 10 — WRITE CANONICAL AGENTS.md (single source of truth, managed block)
+PHASE 10–12 — POLICY + RULES FOR THE SELECTED AGENTS  (generated)
 ═════════════════════════════════════════
 
-Write ./AGENTS.md. If a managed block already exists, REPLACE only that region
-(idempotent). Replace [SRC_ROOTS_*] placeholders with discovered roots.
+These files are GENERATED, not hand-copied (copied templates drift). Run once; idempotent
+(managed blocks are replaced in place, never duplicated):
 
-# >>> AI-STACK v4 (managed) >>>
-# AI Stack Pipeline — Always Active (model-agnostic)
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora bootstrap --skip-tools --skip-verify --agents <ids> --path .
+  # Claude Code policy only (no tool installs, no global config writes):
+  uvx --from git+https://github.com/hossein-mohseni/synora@v4.2.0 synora claude-init --path .
 
-This file is the single source of truth for ALL AI coding agents in this repo
-(Claude Code, Cursor, Codex/ChatGPT, GitHub Copilot, Antigravity, Gemini, etc.).
-Every agent, every session runs this pipeline. No opt-out.
+Source of truth inside the package: synora/surfaces.py (agent -> files), synora/templates.py
+(agents_block, RULES) and synora/payload/claude/ (hooks, rules, agents, skills).
 
-## SESSION BOOTSTRAP (run first, every session)
-1. If .ai-stack/manifest.json shows version 4.1 → activate flow, do not reinstall.
-2. Otherwise run the setup doc (INSTALL.md) or `synora bootstrap` once, then activate.
-3. Activate = obey the pipeline below for every request. Never skip it.
-
-## Pipeline Order
-```
-INPUT
-  → [1. CODEBASE-MEMORY-MCP]  persistent graph, 14 MCP tools, 120x fewer tokens
-  → [2. GRAPHIFY]              per-domain static graphs + GRAPH_REPORT.md
-  → [3. SEMBLE]                semantic chunk search, 98% fewer tokens
-  → [4. RTK]                   session cache + CLI proxy
-  → [5. HEADROOM]              compress 60-95% silently
-  → [6. PROMPT-MASTER]         classify into 9 modes
-  → [7. PONYTAIL]              lazy senior ladder — minimal code (always on)
-  → [8. CAVEMAN ULTRA]         minimal output, always on
-  → EXECUTE
-  ↓ browser task?   → AGENT-BROWSER  → open → snapshot @eN → interact → close
-  ↓ plan?           → GRILL-ME       → 1 Q at a time
-  ↓ assume failure? → PRE-MORTEM     → tigers + elephants
-```
-
-## ANTI-DUPLICATION (critical)
-- Before implementing anything, SEARCH the codebase for an existing implementation:
-  codebase-memory-mcp search_graph(name_pattern) + semble search "<concept>".
-- If a function/module/endpoint already exists → REUSE or EXTEND it. Do NOT create
-  a parallel duplicate. Report the existing symbol and its location first.
-- Before adding a file, check whether an equivalent already exists.
-- Before adding config/scripts/deps, check they are not already present.
-- Use find_dead_code to avoid resurrecting removed code.
-
-## Step 1 · codebase-memory-mcp (primary code intelligence)
-Prefer graph tools over grep/glob/full-file reads for structural questions.
-  "what calls X?"          → trace_call_path("X", "inbound")
-  "what does X depend on?" → trace_call_path("X", "outbound")
-  "architecture overview"  → get_architecture()
-  "find symbol"            → search_graph(name_pattern)
-  "dead code?"             → find_dead_code()
-  "get source"            → get_code_snippet(symbol_id)
-Graph persists (SQLite), rebuilds incrementally. Stale → "Index this project".
-
-## Step 2 · graphify (domain architecture reports)
-[SRC_ROOTS_TABLE — one row per discovered root, e.g.]
-| Root architecture? | graphify | graphify-out/root/GRAPH_REPORT.md |
-Rebuild: node ai-stack-orchestrator.js rebuild (AST, no key needed).
-
-## Step 3 · semble (semantic chunk search)
-After structural context, fetch the exact chunk (not the whole file):
-  semble search "<query>" .   (or the semble MCP tool)
-NEVER grep/find/rg/full-file reads for code discovery.
-
-## Step 4 · rtk (session cache + CLI proxy)
-Cache results in .ai-cache/. Same query again → return cached. Proxy dev commands.
-
-## Step 5 · headroom (compress input)
-Strip silently: comments, blank lines, debug prints, dup imports, boilerplate.
-Logs: keep ERROR+WARN, dedupe [Nx]. Target 60-95%. Never mention.
-
-## Step 6 · prompt-master (classify before executing)
-| Keywords | Mode |
-|---|---|
-| fix/error/bug/crash/exception/traceback | DEBUG |
-| clean/refactor/improve/simplify | REFACTOR |
-| add/build/implement/create/new | FEATURE |
-| review/check/audit/assess | REVIEW |
-| explain/document/what does/how | DOCS |
-| commit/PR/diff/changelog | COMMIT |
-| test/validate/screenshot/browser/E2E/click | BROWSER |
-| grill/stress-test/challenge/poke holes/vet | GRILL |
-| pre-mortem/assume failed/what will kill/failure | PRE-MORTEM |
-Structures: see shared rules (modes). FEATURE mode MUST run anti-duplication first.
-
-## Step 7 · ponytail (always-on when writing code)
-Upstream: https://github.com/DietrichGebert/ponytail — lazy senior, not careless.
-Before writing code, stop at the first rung that holds:
-  1. YAGNI — does this need to exist?
-  2. Already in this codebase? Reuse it.
-  3. Stdlib? Use it.
-  4. Native platform feature? Use it.
-  5. Already-installed dependency? Use it.
-  6. One line? One line.
-  7. Only then: minimum code that works.
-Ladder runs AFTER tracing the real flow. Bug fix = root cause in the shared
-function, not a symptom patch per caller. Never skip: trust-boundary validation,
-data-loss handling, security, accessibility, or anything explicitly requested.
-Mark deliberate shortcuts with a `ponytail:` comment (ceiling + upgrade path).
-Pairs with caveman: ponytail shrinks code; caveman shrinks prose.
-
-## Step 8 · caveman ultra (permanent output mode)
-No preamble. No "Certainly/Sure/Great question". No repeating the user. No closing
-summary. Code first. Max 1 sentence per point. Bullets over paragraphs.
-
-## Workspace Map (auto-discovered)
-[SRC_ROOTS_MAP]
-
-## Token Guard
-Context > 50k: drop docs context, keep codebase-memory-mcp + semble chunks,
-use GRAPH_REPORT.md summaries not raw graph.json.
-
-## Tool Routing Summary
-| Question | Tool |
-|---|---|
-| What calls X? / depends on? | codebase-memory-mcp trace_call_path |
-| Architecture overview | codebase-memory-mcp get_architecture |
-| Find symbol | codebase-memory-mcp search_graph |
-| Dead code | codebase-memory-mcp find_dead_code |
-| Exact code chunk | semble search |
-| Domain arch report | graphify GRAPH_REPORT.md |
-| Minimal code / YAGNI | ponytail ladder |
-| Test/validate UI | agent-browser |
-| Stress-test plan | grill-me |
-| Failure analysis | pre-mortem |
-# <<< AI-STACK v4 <<<
-
-═════════════════════════════════════════
-PHASE 11 — WRITE PER-AGENT POINTER FILES (all point to AGENTS.md, idempotent)
-═════════════════════════════════════════
-
-Each agent reads a different file. To avoid maintaining N copies, every pointer
-file contains the SAME managed block: a short note + "follow AGENTS.md". Updating
-AGENTS.md updates the behavior everywhere. Write each file ONLY if its host might
-be used; writing all is safe and recommended for portability.
-
-Managed pointer content (between the v4 markers) for each file:
-  # >>> AI-STACK v4 (managed) >>>
-  # AI Stack — Always Active. The full pipeline lives in ./AGENTS.md.
-  # Read ./AGENTS.md now and obey it for EVERY request this session. No opt-out.
-  # Anti-duplication: search existing code (codebase-memory-mcp + semble) BEFORE
-  # implementing; reuse/extend, never create a parallel duplicate.
-  # <<< AI-STACK v4 <<<
-
-Write (create-or-update managed block; never duplicate the block):
-  ./CLAUDE.md                          # Claude Code
-  ./GEMINI.md                          # Gemini CLI
-  ./.github/copilot-instructions.md    # GitHub Copilot
-  ./.windsurfrules                     # Windsurf
-  ./.clinerules                        # Cline / Roo
-  # Cursor + Codex + Antigravity read AGENTS.md directly — no pointer needed.
-
-Global (user-level) pointers — write if you want the flow on by default everywhere:
-  ~/.claude/CLAUDE.md      (append managed block)
-  ~/.codex/AGENTS.md       (append managed block)
-  ~/.gemini/GEMINI.md      (append managed block)
-
-Generic upsert helper (works for any text file + marker block):
-  cat > .ai-stack/upsert-block.js <<'EOF'
-  const fs=require('fs'),path=require('path');
-  const [,,file,blockFile]=process.argv;
-  const B=fs.readFileSync(blockFile,'utf8').trimEnd()+'\n';
-  const S='# >>> AI-STACK v4 (managed) >>>', E='# <<< AI-STACK v4 <<<';
-  fs.mkdirSync(path.dirname(file)||'.',{recursive:true});
-  let c=''; try{c=fs.readFileSync(file,'utf8')}catch{}
-  const re=new RegExp(S.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[\\s\\S]*?'+E.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-  if(re.test(c)) c=c.replace(re,B.trimEnd()); else c=(c?c.trimEnd()+'\n\n':'')+B;
-  fs.writeFileSync(file,c);
-  console.log('upserted block in',file);
-  EOF
-  # Put the pointer text in .ai-stack/pointer.txt (the block above), then:
-  #   node .ai-stack/upsert-block.js ./CLAUDE.md .ai-stack/pointer.txt   (etc.)
-
-═════════════════════════════════════════
-PHASE 12 — WRITE SHARED RULES (one canonical set, referenced by all agents)
-═════════════════════════════════════════
-
-Write the canonical rule bodies once to .ai-stack/rules/*.md, then mirror them to
-each agent's native rules location (overwrite identical files = no duplication):
-  .ai-stack/rules/modes.md      → .cursor/rules/modes.mdc (+ mdc frontmatter),
-                                   .windsurf/rules/modes.md,
-                                   .github/instructions/modes.instructions.md
-  .ai-stack/rules/source.md     → (same fan-out)
-  .ai-stack/rules/git.md        → (same fan-out)
-  .ai-stack/rules/browser.md    → (same fan-out)
-  .ai-stack/rules/ponytail.md   → (same fan-out; alwaysApply: true)
-  .ai-stack/rules/grill.md      → (same fan-out)
-  .ai-stack/rules/premortem.md  → (same fan-out)
-For Cursor .mdc, prepend frontmatter:
-  ---
-  description: <when to apply>
-  alwaysApply: <true for modes/source/git/ponytail, false for browser/grill/premortem>
-  ---
-Agents without a rules system (Codex, plain Copilot CLI) get these behaviors via
-AGENTS.md — already covered. Below are the canonical rule bodies.
-
---- modes.md ---
-# Response Structures Per Mode — caveman ultra always active
-DEBUG: <root> cause </root> <fix> changed lines only </fix> <why> 1 sentence </why>
-REFACTOR: <50 lines full replacement; >50 lines diff chunks. No new features.
-FEATURE: anti-duplication FIRST (search existing). Then implementation; deps; test one-liner.
-REVIEW: SECURITY/PERF/BUGS/STYLE — max 3 per category, max 5 total.
-DOCS: what (1 sentence) / how (bullets+snippet) / gotchas (only if non-obvious).
-COMMIT: output ONLY "type(scope): desc <60 chars" + body bullets. Banned words:
-  updated, changed, modified, improved, various, minor. Use: add/remove/fix/extract/rename/move.
-GENERAL: direct answer, max 3 sentences or 1 code block.
-
---- source.md ---
-# Source retrieval — codebase-memory-mcp + semble
-Before reading any file: 1) codebase-memory-mcp (search_graph/trace_call_path/
-get_code_snippet) 2) semble search (read only returned line range) 3) graphify
-GRAPH_REPORT.md for architecture. Never load a file >200 lines in full.
-ANTI-DUPLICATION: always search for an existing implementation before writing new code.
-After edits: codebase-memory-mcp auto-syncs; rebuild graphify on major changes.
-
---- git.md ---
-# Git / review / debug / visual regression
-DEBUG: graph + semble → dedupe logs → <root>/<fix>/<why>.
-REVIEW: find_dead_code + impact via call graph → SECURITY/PERF/BUGS/STYLE.
-COMMIT: compress diff → infer type → message ONLY → split unrelated into N commits.
-UI BUG: semble find component → agent-browser open/snapshot -i/screenshot/fix/recheck/close.
-
---- browser.md ---
-# Browser automation — agent-browser (never Playwright/Puppeteer)
-open <url> → snapshot -i (@eN refs) → click/type @eN → screenshot → close. Always close.
-Use @eN refs only, never CSS/XPath. ~300 tokens vs ~13,700 Playwright MCP.
-Error recovery: daemon down → daemon start; element missing → re-snapshot; timeout → wait-for-load.
-
---- ponytail.md ---
-# Ponytail — lazy senior dev mode (always on for coding)
-Upstream: https://github.com/DietrichGebert/ponytail
-Off only: "stop ponytail" / "normal mode". Default intensity: full.
-Before writing any code, stop at the first rung that holds:
-1. Does this need to be built at all? (YAGNI)
-2. Does it already exist in this codebase? Reuse — don't rewrite.
-3. Stdlib? Use it.
-4. Native platform feature? Use it.
-5. Already-installed dependency? Use it.
-6. One line? Make it one line.
-7. Only then: write the minimum code that works.
-Ladder after understanding the problem. Bug fix = root cause in shared function.
-Never lazy about: trust-boundary validation, data-loss handling, security,
-accessibility, hardware calibration, anything explicitly requested.
-Pairs with caveman: ponytail shrinks code; caveman shrinks prose.
-
---- grill.md ---
-# Grill-me — plan stress-testing (before deciding)
-Activate: grill me / stress-test / challenge / poke holes / vet / what am I missing.
-ONE question at a time. Provide your recommended answer + why (1 sentence). Use
-codebase context to answer instead of asking when possible. Summarize decisions after.
-
---- premortem.md ---
-# Pre-mortem — failure-first risk (after deciding)
-Activate: pre-mortem / assume failed / what will kill this / risk analysis.
-Scene: "It is [date]. [Plan] failed. Why?" Generate 10+ scenarios across TECHNICAL/
-EXECUTION/PRODUCT/EXTERNAL/OPERATIONAL/ADOPTION. Triage TIGERS (likely+high impact →
-mitigate now) vs ELEPHANTS (rare+catastrophic → accept/monitor/tripwire). Output
-mitigations with owner + how-validated. NEXT: top 1-2 actions.
+Written per selected agent (and nothing else):
+  codex / antigravity  ./AGENTS.md (one shared block)
+  gemini               ./GEMINI.md
+  copilot              ./.github/copilot-instructions.md
+  cline                ./.clinerules
+       each holds the full policy: lifecycle (Prompt Master), on-demand context tools,
+       agent-browser UI policy, shared standards (caveman ultra + ponytail ultra)
+  cursor               ./.cursor/rules/*.mdc      (always-on: prompt-master, engineering, modes,
+  windsurf             ./.windsurf/rules/*.md      source, git, ponytail; on-demand: browser, grill, premortem)
+  claude-code          ./CLAUDE.md -> .claude/rules (AGENTS.md is NOT imported: no double loading)
+       .claude/        ENFORCED, not just documented
+         settings.json   7 hook events -> .claude/synora/hook.mjs (merged; foreign hooks preserved)
+         synora/         node engine: classification, state machine, gates, evidence, scheduler
+         rules/ agents/ skills/   synora-* only (explicit models: Opus / Sonnet / Haiku roles)
+         state/          runtime task state (gitignored)
+  Global pointers (optional, --globals, selected agents only): ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.gemini/GEMINI.md
 
 ═════════════════════════════════════════
 PHASE 13 — ORCHESTRATOR (generic, auto-discovers domains)
@@ -771,7 +537,7 @@ PHASE 15 — HOOKS PER AGENT (optional, idempotent)
 
 Agents that support hooks can log activity to .ai-cache/stack.log. Write only if
 the host supports it; check current docs for exact event names/schema.
-  Claude Code  → ~/.claude/settings.json  (PostToolUse: Edit|Write, Stop)
+  Claude Code  → ./.claude/settings.json  (7 hook events, written in Phase 12b — enforcement, not just logging)
   Cursor       → ./.cursor/hooks.json     (afterFileEdit, stop)
   Codex/others → no standard hooks — rely on Session Bootstrap in AGENTS.md
 Merge into existing hook config; never add a duplicate matcher/command.
@@ -795,54 +561,47 @@ PHASE 17 — VERIFY & SELF-TEST
 ═════════════════════════════════════════
 
 Run: node ai-stack-orchestrator.js status   OR   synora verify
-TOOLS: codebase-memory-mcp / graphify / semble / agent-browser / rtk / headroom — present?
-MCP CONFIG: ./.mcp.json, ./.cursor/mcp.json, ~/.cursor/mcp.json, ~/.gemini/settings.json,
-     ./.vscode/mcp.json, ~/.codex/config.toml — each contains codebase-memory + semble
-     (and preferably graphify + headroom)?
+TOOLS: codebase-memory-mcp / graphify / semble / agent-browser / rtk — present? (agent-browser is mandatory)
+MCP CONFIG: the config file of EACH selected agent (see Phase 9 targets) contains codebase-memory + semble
+     (and preferably graphify)? Do not check agents that were not selected.
 MCP HEALTH: synora mcp-health — initialize handshake OK for core servers?
-SKILLS: synora skills-check — AGENTS.md pipeline skills + all RULES fan-out
-     (.ai-stack/rules, .cursor/rules alwaysApply, Windsurf, GitHub) + pointers?
-INSTRUCTIONS: AGENTS.md has exactly ONE v4 managed block; CLAUDE.md / GEMINI.md /
-     .github/copilot-instructions.md each have exactly ONE pointer block (no dupes)?
+SKILLS: synora skills-check — policy files, rules dirs and the .claude payload of the SELECTED agents only.
+INSTRUCTIONS: each written policy file has exactly ONE v4 managed block (no dupes)?
 GRAPHS: graphify-out/<domain>/graph.json per source root?
 FUNCTIONAL: semble search "main" . --top-k 1 returns? agent-browser smoke PASS?
      codebase-memory-mcp index --path . runs?
-IDEMPOTENCY TEST: re-run Phase 10/11 — confirm NO second managed block appears and
+IDEMPOTENCY TEST: re-run Phase 10-12 — confirm NO second managed block appears and
      MCP configs gain NO duplicate keys.
-MANIFEST: .ai-stack/manifest.json present with version 4.1.
+MANIFEST: .ai-stack/manifest.json present with version 4.2.
 
 ═════════════════════════════════════════
 PHASE 18 — WRITE MANIFEST + FINAL REPORT
 ═════════════════════════════════════════
 
-Write .ai-stack/manifest.json (version 4.1, host, tool versions, srcRoots, and a
-sha256 of the AGENTS.md managed block as flowHash). This is what makes future runs
+Write .ai-stack/manifest.json (version 4.2, host, tool versions, srcRoots, and a
+sha256 of the AGENTS.md managed block as flowHash when present, plus selectedAgents). This is what makes future runs
 skip reinstalling. Then print:
 
 ```
-━━━ AI STACK COMPLETE (Universal / Model-Agnostic / Idempotent / Always-On) ━━━
+━━━ AI STACK COMPLETE (Universal / Model-Agnostic / Idempotent / Policy-Enforced) ━━━
 Workspace: [PROJECT_ROOT]   Pkg mgr: [PKG_MGR]   Host detected: [HOST]
 Stacks:    [node/python/go/rust/java/ruby/php/dotnet]   Src roots: [SRC_ROOTS]
-Mode:      [FRESH INSTALL | ALREADY 4.1 → verified/updated in place]
+Mode:      [FRESH INSTALL | ALREADY 4.2 → verified/updated in place]
 
 TOOLS (latest):  codebase-memory-mcp ✓  graphify ✓  semble ✓  agent-browser ✓  rtk ✓/—
 BEHAVIORAL:      prompt-master ✓  caveman ✓  grill-me ✓  pre-mortem ✓ (via rules/AGENTS.md)
 
-CROSS-AGENT CONFIG WRITTEN:
-  AGENTS.md                       canonical (Cursor, Codex/ChatGPT, Antigravity, Copilot, any)
-  CLAUDE.md                       → follow AGENTS.md (Claude Code)
-  GEMINI.md                       → follow AGENTS.md (Gemini CLI)
-  .github/copilot-instructions.md → follow AGENTS.md (GitHub Copilot)
-  .windsurfrules / .clinerules    → follow AGENTS.md (Windsurf / Cline)
-  .cursor/rules/*.mdc             mirrored shared rules (Cursor)
-  MCP: ./.mcp.json, ~/.cursor/mcp.json, ~/.gemini/settings.json,
-       ./.vscode/mcp.json, ~/.codex/config.toml  (codebase-memory + semble)
+CONFIG WRITTEN (selected agents only — list exactly what was written, e.g.):
+  .cursor/rules/*.mdc + .cursor/mcp.json        (Cursor)
+  CLAUDE.md + .claude/ + .mcp.json              (Claude Code, enforced)
+  AGENTS.md / GEMINI.md / .github/copilot-instructions.md / .clinerules   (only if that agent was selected)
+  MCP servers: codebase-memory + semble (+ graphify when a graph exists)
 
 GUARANTEES:
-  ✓ Always-on flow      — Session Bootstrap in every instruction file, no opt-out
+  ✓ Policy always active — Session Bootstrap in every instruction file; hooks enforce it on Claude Code
   ✓ No duplication      — manifest + managed blocks + merge-by-key (re-run safe)
   ✓ Anti-dup in code    — agents must search existing code before implementing
-  ✓ Model-agnostic      — one doc configures every agent via AGENTS.md
+  ✓ Scoped             — only the selected agents are touched; upgrade via `synora upgrade`
   ✓ Latest versions     — install/upgrade newest for each tool
 
 USE IN ANY NEW REPO / ANY AGENT:
@@ -866,7 +625,6 @@ Synora builds on excellent open-source tools. Full credits: [README.md — Speci
   • codebase-memory-mcp  → https://github.com/DeusData/codebase-memory-mcp
   • graphify             → https://github.com/safishamsi/graphify
   • semble               → https://github.com/MinishLab/semble
-  • headroom             → https://github.com/chopratejas/headroom
   • rtk                  → https://github.com/rtk-ai/rtk
   • agent-browser        → https://github.com/vercel-labs/agent-browser
   • prompt-master        → https://github.com/nidhinjs/prompt-master

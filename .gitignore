@@ -19,6 +19,8 @@ GEMINI.md
 .windsurfrules
 .clinerules
 .github/copilot-instructions.md
+.github/instructions/
+.claude/
 .mcp.json
 .sembleignore
 
